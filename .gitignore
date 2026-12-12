@@ -1,10 +1,8 @@
 .venv/
-venv/
 __pycache__/
-kaikki/
-omw/
 treated_data/*/*.json
 treated_data/ATTRIBUTION.md
+treated_data/docs/
 .pytest_cache/
 .ruff_cache/
 dump/
