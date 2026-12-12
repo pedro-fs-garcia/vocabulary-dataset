@@ -19,7 +19,9 @@ def treat(tmp_path: Path, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [r["lexical_entry"] for r in json.loads(output_path.read_text())]
 
 
-def row(word: str, pos: str, senses: list[dict[str, Any]], **extra: Any) -> dict[str, Any]:
+def row(
+    word: str, pos: str, senses: list[dict[str, Any]], **extra: Any
+) -> dict[str, Any]:
     return {"word": word, "pos": pos, "lang_code": "en", "senses": senses, **extra}
 
 
@@ -64,7 +66,9 @@ def test_verb_forms_follow_the_english_tags(tmp_path: Path) -> None:
 
 
 def test_verb_presentation_text_has_the_infinitive_marker(tmp_path: Path) -> None:
-    entries = treat(tmp_path, [row("pay", "verb", [{"glosses": ["To give money in exchange."]}])])
+    entries = treat(
+        tmp_path, [row("pay", "verb", [{"glosses": ["To give money in exchange."]}])]
+    )
 
     assert entries[0]["senses"][0]["presentation_text"] == "to pay"
 
@@ -100,7 +104,10 @@ def test_senses_use_the_most_specific_gloss_and_skip_alternative_forms(
                 "colour",
                 "noun",
                 [
-                    {"glosses": ["Visual appearance.", "A hue."], "tags": ["UK", "Canada"]},
+                    {
+                        "glosses": ["Visual appearance.", "A hue."],
+                        "tags": ["UK", "Canada"],
+                    },
                     {"glosses": ["Alternative spelling of color."], "tags": ["alt-of"]},
                 ],
             ),

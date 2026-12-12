@@ -129,7 +129,11 @@ def inflection_tags_of_row(row: dict[str, Any]) -> tuple[str, set[str]] | None:
     return None
 
 
-SKIPPED_GLOSS_PREFIXES = ("forma alternativa", "grafia alternativa", "ortografia antiga")
+SKIPPED_GLOSS_PREFIXES = (
+    "forma alternativa",
+    "grafia alternativa",
+    "ortografia antiga",
+)
 
 PORTUGUESE = LanguageProfile(
     tag="pt",

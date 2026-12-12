@@ -74,7 +74,9 @@ def treat_sentences(
             [token[0].lower() for token in tokens], multiwords, limits
         ):
             start = tokens[position][3]
-            end = tokens[position + length - 1][3] + len(tokens[position + length - 1][0])
+            end = tokens[position + length - 1][3] + len(
+                tokens[position + length - 1][0]
+            )
             if matched is not None:
                 keys = matched
             else:

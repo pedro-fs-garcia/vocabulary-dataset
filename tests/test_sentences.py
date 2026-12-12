@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from vocabulary_dataset.pinned_dump import load_pinned_tatoeba
+from vocabulary_dataset.schemas import SentenceRecord
 from vocabulary_dataset.sentences import (
     TatoebaSentence,
     read_tatoeba_sentences,
@@ -52,7 +53,9 @@ def test_sentences_are_read_with_their_ids_and_authors(tmp_path: Path) -> None:
     ]
 
 
-def test_translations_keep_only_links_between_the_wanted_sentences(tmp_path: Path) -> None:
+def test_translations_keep_only_links_between_the_wanted_sentences(
+    tmp_path: Path,
+) -> None:
     path = tmp_path / "links.tar.bz2"
     write_links(path, [(1, 10), (10, 1), (1, 99), (2, 11), (2, 1)])
 
@@ -88,10 +91,18 @@ def test_a_sentence_carries_its_translations_and_the_entries_it_contains(
             ("pt", TatoebaSentence(id=11, text="As casas são grandes.", author=None)),
         ]
     }
-    entries = [entry("casa", "NOUN", "casa", "casas"), entry("grande", "ADJ", "grande", "grandes")]
+    entries = [
+        entry("casa", "NOUN", "casa", "casas"),
+        entry("grande", "ADJ", "grande", "grandes"),
+    ]
 
     records = treat_sentences(
-        "es", "es_core_news_sm", sentences_path, translations, lambda: entries, processes=1
+        "es",
+        "es_core_news_sm",
+        sentences_path,
+        translations,
+        lambda: entries,
+        processes=1,
     )
 
     assert records == [
@@ -102,13 +113,54 @@ def test_a_sentence_carries_its_translations_and_the_entries_it_contains(
                 "text": "Las casas son grandes.",
                 "author": "Shishir",
                 "translations": [
-                    {"language_tag": "en", "text": "The houses are big.", "author": "CK"},
-                    {"language_tag": "pt", "text": "As casas são grandes.", "author": None},
+                    {
+                        "language_tag": "en",
+                        "text": "The houses are big.",
+                        "author": "CK",
+                    },
+                    {
+                        "language_tag": "pt",
+                        "text": "As casas são grandes.",
+                        "author": None,
+                    },
                 ],
                 "lexical_entries": [
-                    {"lemma": "casa", "part_of_speech": "NOUN", "form": "casas", "start": 4, "end": 9},
-                    {"lemma": "grande", "part_of_speech": "ADJ", "form": "grandes", "start": 14, "end": 21},
+                    {
+                        "lemma": "casa",
+                        "part_of_speech": "NOUN",
+                        "form": "casas",
+                        "start": 4,
+                        "end": 9,
+                    },
+                    {
+                        "lemma": "grande",
+                        "part_of_speech": "ADJ",
+                        "form": "grandes",
+                        "start": 14,
+                        "end": 21,
+                    },
                 ],
             }
         }
     ]
+
+
+def test_sentence_records_follow_the_sentence_record_type(tmp_path: Path) -> None:
+    sentences_path = tmp_path / "spa_sentences_detailed.tsv.bz2"
+    write_sentences(sentences_path, [(1, "spa", "Las casas.", None)])
+    translations = {1: [("pt", TatoebaSentence(id=11, text="As casas.", author=None))]}
+    entries = [entry("casa", "NOUN", "casa", "casas")]
+
+    records = treat_sentences(
+        "es",
+        "es_core_news_sm",
+        sentences_path,
+        translations,
+        lambda: entries,
+        processes=1,
+    )
+
+    assert records
+    assert [
+        SentenceRecord.model_validate(record).model_dump() for record in records
+    ] == records

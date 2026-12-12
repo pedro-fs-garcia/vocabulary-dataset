@@ -37,10 +37,13 @@ DUMP_PATH = PROJECT_ROOT / "dump"
 TREATED_DATA_DIR = PROJECT_ROOT / "treated_data"
 
 
-def write_attribution(treated_data_dir: Path) -> None:
+def write_documentation(treated_data_dir: Path) -> None:
     treated_data_dir.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(
         PROJECT_ROOT / "ATTRIBUTION.md", treated_data_dir / "ATTRIBUTION.md"
+    )
+    shutil.copytree(
+        PROJECT_ROOT / "docs", treated_data_dir / "docs", dirs_exist_ok=True
     )
 
 
@@ -122,8 +125,8 @@ def write_sentences(report: dict[str, dict[str, int]]) -> None:
 
 
 def main() -> None:
-    write_attribution(TREATED_DATA_DIR)
-    download.omw_source(DUMP_PATH / "omw")
+    write_documentation(TREATED_DATA_DIR)
+    download.verified_omw_source(DUMP_PATH / "omw")
     omw_dir = DUMP_PATH / "omw" / "omw-2.0"
     report: dict[str, dict[str, int]] = {}
     lexical_entries_by_language: dict[str, list[dict]] = {}
@@ -182,7 +185,8 @@ def main() -> None:
             for record in [*translations, *from_dumps]
         }
         write_records(
-            treated_path(TREATED_DATA_DIR, tag, "sense-translations"), list(merged.values())
+            treated_path(TREATED_DATA_DIR, tag, "sense-translations"),
+            list(merged.values()),
         )
         report[tag]["sense_translations"] = len(merged)
         report[tag]["sense_translations_from_dumps"] = len(from_dumps)

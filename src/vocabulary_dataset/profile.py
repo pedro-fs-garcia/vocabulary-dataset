@@ -16,7 +16,7 @@ class LanguageProfile:
     variety_tag_by_country_tag: dict[str, str]
     verb_form_features: Callable[[set[str]], dict[str, str] | None]
     presentation_text: Callable[[dict[str, Any], str, str, str | None], str]
-    inflection_tags_of_row: Callable[
-        [dict[str, Any]], tuple[str, set[str]] | None
-    ] = field(default=no_inflection)
+    inflection_tags_of_row: Callable[[dict[str, Any]], tuple[str, set[str]] | None] = (
+        field(default=no_inflection)
+    )
     skipped_gloss_prefixes: tuple[str, ...] = ()

@@ -138,7 +138,12 @@ def test_rows_of_one_lexical_entry_are_merged(tmp_path: Path) -> None:
     entries = treat(
         tmp_path,
         [
-            row("llegar", "verb", ["Acción de terminar un viaje."], tags=["intransitive"]),
+            row(
+                "llegar",
+                "verb",
+                ["Acción de terminar un viaje."],
+                tags=["intransitive"],
+            ),
             row(
                 "llegar",
                 "verb",
@@ -332,7 +337,9 @@ def test_adjective_forms_carry_gender_and_number(tmp_path: Path) -> None:
 
 
 def test_sense_varieties_come_from_country_tags(tmp_path: Path) -> None:
-    entry_row = row("billete", "noun", ["Papel impreso.", "Dinero."], tags=["masculine"])
+    entry_row = row(
+        "billete", "noun", ["Papel impreso.", "Dinero."], tags=["masculine"]
+    )
     entry_row["senses"][1]["tags"] = ["America", "Spain", "colloquial", "Andalusia"]
 
     entries = treat(tmp_path, [entry_row])
@@ -384,13 +391,6 @@ def test_parts_of_speech_are_universal_dependencies_tags(tmp_path: Path) -> None
         "sobre": "ADP",
         "Madrid": "PROPN",
     }
-
-
-def test_entries_have_no_frequency(tmp_path: Path) -> None:
-    entries = treat(tmp_path, [row("sobre", "prep", ["Encima de."])])
-
-    assert "frequency_rank" not in entries[0]
-    assert "frequency_share" not in entries[0]
 
 
 def test_output_is_ordered_and_repeatable(tmp_path: Path) -> None:

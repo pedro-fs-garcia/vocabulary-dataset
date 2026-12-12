@@ -41,7 +41,13 @@ SUBORDINATING_CONJUNCTION_TITLES = (
 
 COORDINATING_CONJUNCTION_PHRASES = tuple(
     f"conjunción {kind}"
-    for kind in ("copulativa", "adversativa", "disyuntiva", "distributiva", "coordinante")
+    for kind in (
+        "copulativa",
+        "adversativa",
+        "disyuntiva",
+        "distributiva",
+        "coordinante",
+    )
 )
 SUBORDINATING_CONJUNCTION_PHRASES = (
     "conjunción subordinante",
@@ -80,7 +86,6 @@ STRESS_OFFSET_FROM_LAST_SYLLABLE = {
     "ES:Palabras esdrújulas": 2,
     "ES:Palabras sobresdrújulas": 3,
 }
-
 
 
 def part_of_speech_of_row(row: dict[str, Any]) -> PartOfSpeech | None:
@@ -159,7 +164,6 @@ def _presentation_text(
     if gender == "Masc":
         return f"el {lemma}"
     return f"el {lemma}" if _starts_with_stressed_a(row, lemma) else f"la {lemma}"
-
 
 
 def presentation_text(

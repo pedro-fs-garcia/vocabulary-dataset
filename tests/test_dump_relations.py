@@ -129,13 +129,23 @@ def test_sense_translations_belong_to_their_sense(tmp_path: Path) -> None:
                     {
                         "glosses": ["Not imprisoned."],
                         "translations": [
-                            {"word": "libre", "lang_code": "es", "sense": "not imprisoned"},
-                            {"word": "livre", "lang_code": "pt", "sense": "not imprisoned"},
+                            {
+                                "word": "libre",
+                                "lang_code": "es",
+                                "sense": "not imprisoned",
+                            },
+                            {
+                                "word": "livre",
+                                "lang_code": "pt",
+                                "sense": "not imprisoned",
+                            },
                         ],
                     },
                     {"glosses": ["Costing nothing."]},
                 ],
-                "translations": [{"word": "gratis", "lang_code": "es", "sense": "no cost"}],
+                "translations": [
+                    {"word": "gratis", "lang_code": "es", "sense": "no cost"}
+                ],
             }
         ],
         {"en", "es", "pt"},
@@ -157,7 +167,9 @@ def test_form_of_rows_give_no_claims(tmp_path: Path) -> None:
                 "lang_code": "es",
                 "tags": ["form-of"],
                 "senses": [{"glosses": ["Plural de casa."], "sense_index": "1"}],
-                "translations": [{"word": "houses", "lang_code": "en", "sense_index": "1"}],
+                "translations": [
+                    {"word": "houses", "lang_code": "en", "sense_index": "1"}
+                ],
             }
         ],
         {"en", "es"},

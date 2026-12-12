@@ -230,7 +230,9 @@ class EntryIndex:
             self.keys.add(key)
             for form in entry["forms"]:
                 text = form["text"].lower()
-                self._by_form.setdefault((text, entry["part_of_speech"]), set()).add(key)
+                self._by_form.setdefault((text, entry["part_of_speech"]), set()).add(
+                    key
+                )
                 self._by_text.setdefault(text, set()).add(key)
 
     def resolve(
@@ -244,7 +246,9 @@ class EntryIndex:
         if not candidates:
             candidates = self._by_text.get(text, set())
             if len(candidates) > 1:
-                candidates = {key for key in candidates if key[0].lower() == lemma.lower()}
+                candidates = {
+                    key for key in candidates if key[0].lower() == lemma.lower()
+                }
         return next(iter(candidates)) if len(candidates) == 1 else None
 
 
@@ -287,7 +291,9 @@ def dump_counts(counts: Counts, path: Path) -> None:
             {
                 "total": counts.total,
                 "tokens": [[*key, count] for key, count in counts.tokens.items()],
-                "multiwords": [[*key, count] for key, count in counts.multiwords.items()],
+                "multiwords": [
+                    [*key, count] for key, count in counts.multiwords.items()
+                ],
             },
             ensure_ascii=False,
         ),

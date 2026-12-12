@@ -7,6 +7,7 @@ from vocabulary_dataset.pinned_dump import (
     DumpChecksumError,
     load_pinned_corpus,
     load_pinned_dump,
+    load_pinned_omw,
     verify_dump,
 )
 
@@ -37,7 +38,18 @@ def test_verify_dump_rejects_another_file(tmp_path: Path) -> None:
 def test_load_pinned_corpus_reads_the_repository_file() -> None:
     pinned_corpus = load_pinned_corpus("es")
 
-    assert pinned_corpus.url.startswith("https://object.pouta.csc.fi/OPUS-OpenSubtitles/v2018/")
+    assert pinned_corpus.url.startswith(
+        "https://object.pouta.csc.fi/OPUS-OpenSubtitles/v2018/"
+    )
     assert len(pinned_corpus.sha256) == 64
     assert pinned_corpus.sample_every >= 1
     assert pinned_corpus.model == "es_core_news_sm"
+
+
+def test_load_pinned_omw_reads_the_repository_file() -> None:
+    pinned_omw = load_pinned_omw()
+
+    assert pinned_omw.url == (
+        "https://github.com/omwn/omw-data/releases/download/v2.0/omw-2.0.tar.xz"
+    )
+    assert len(pinned_omw.sha256) == 64

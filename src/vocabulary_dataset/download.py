@@ -8,6 +8,7 @@ import requests
 from vocabulary_dataset.pinned_dump import (
     load_pinned_corpus,
     load_pinned_dump,
+    load_pinned_omw,
     verify_dump,
 )
 
@@ -46,7 +47,10 @@ def kaikki_source(url: str, destination: Path) -> Path:
         _download(url, compressed_file_path)
 
     try:
-        with gzip.open(compressed_file_path, "rb") as source, file_path.open("wb") as file:
+        with (
+            gzip.open(compressed_file_path, "rb") as source,
+            file_path.open("wb") as file,
+        ):
             shutil.copyfileobj(source, file, length=1024 * 1024)
     except Exception:
         file_path.unlink(missing_ok=True)
@@ -79,31 +83,9 @@ def verified_opensubtitles_corpus(language_tag: str, destination: Path) -> Path:
     return corpus_path
 
 
-def omw_source(destination: Path):
-    url = "https://github.com/omwn/omw-data/releases/download/v2.0/omw-2.0.tar.xz"
-
-    destination = Path(destination)
-    destination.mkdir(parents=True, exist_ok=True)
-
-    compressed = destination / url.split("/")[-1]
-
-    if not compressed.exists():
-        response = requests.get(url, stream=True, timeout=(10, 60))
-        response.raise_for_status()
-
-        try:
-            with compressed.open("wb") as f:
-                for chunk in response.iter_content(chunk_size=1024 * 1024):
-                    if chunk:
-                        f.write(chunk)
-        except Exception:
-            compressed.unlink(missing_ok=True)
-            raise
-        finally:
-            response.close()
-
-    try:
-        with tarfile.open(compressed, mode="r:xz") as archive:
-            archive.extractall(destination, filter="data")
-    finally:
-        compressed.unlink(missing_ok=True)
+def verified_omw_source(destination: Path) -> None:
+    pinned_omw = load_pinned_omw()
+    archive_path = compressed_source(pinned_omw.url, destination)
+    verify_dump(archive_path, pinned_omw.sha256)
+    with tarfile.open(archive_path, mode="r:xz") as archive:
+        archive.extractall(destination, filter="data")

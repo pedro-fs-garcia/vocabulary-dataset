@@ -57,8 +57,10 @@ def _row_genders(row: dict[str, Any]) -> set[str]:
 def _parse_nominal_form_features(
     profile: LanguageProfile, tags: set[str], gender_inflects: bool
 ) -> dict[str, str] | None:
-    if tags - {"plural", "feminine", "masculine", "singular"} - set(
-        profile.variety_tag_by_country_tag
+    if (
+        tags
+        - {"plural", "feminine", "masculine", "singular"}
+        - set(profile.variety_tag_by_country_tag)
     ):
         return None
     features: dict[str, str] = {}
@@ -85,7 +87,9 @@ def parse_forms(
     if part_of_speech == "VERB":
         lemma_features = {"VerbForm": "Inf"}
     elif part_of_speech in ("NOUN", "ADJ"):
-        lemma_features = _parse_nominal_form_features(profile, set(), gender_inflects) or {}
+        lemma_features = (
+            _parse_nominal_form_features(profile, set(), gender_inflects) or {}
+        )
     else:
         lemma_features = {}
 
@@ -144,7 +148,9 @@ def _names(items: Any, key: str) -> list[str]:
     )
 
 
-def _sense_relations(row: dict[str, Any], sense: dict[str, Any], number: int) -> Relations:
+def _sense_relations(
+    row: dict[str, Any], sense: dict[str, Any], number: int
+) -> Relations:
     relations: dict[str, list[str]] = {}
     for name in RELATION_NAMES:
         items = [
@@ -204,7 +210,11 @@ def _syllables(rows: list[dict[str, Any]]) -> list[list[str]]:
     for row in rows:
         for hyphenation in row.get("hyphenations") or []:
             parts = hyphenation.get("parts") if isinstance(hyphenation, dict) else None
-            if isinstance(parts, list) and parts and all(isinstance(p, str) for p in parts):
+            if (
+                isinstance(parts, list)
+                and parts
+                and all(isinstance(p, str) for p in parts)
+            ):
                 syllables.setdefault(tuple(parts), list(parts))
     return list(syllables.values())
 
@@ -246,9 +256,7 @@ def parse_senses(
                 examples=_names(sense.get("examples"), "text"),
                 topics=_names(sense.get("topics"), "name"),
                 categories=_names(sense.get("categories"), "name"),
-                relations=_sense_relations(
-                    row, sense, sense_number(sense, position)
-                ),
+                relations=_sense_relations(row, sense, sense_number(sense, position)),
             )
         )
     return parsed
@@ -319,7 +327,9 @@ def _slim_row(row: dict[str, Any]) -> dict[str, Any]:
     return slim
 
 
-def _sorted_chunks(profile: LanguageProfile, dump_path: Path, chunk_directory: Path) -> list[Path]:
+def _sorted_chunks(
+    profile: LanguageProfile, dump_path: Path, chunk_directory: Path
+) -> list[Path]:
     chunk_paths: list[Path] = []
     chunk: list[tuple[str, str, int, str]] = []
     chunk_characters = 0
@@ -343,7 +353,11 @@ def _sorted_chunks(profile: LanguageProfile, dump_path: Path, chunk_directory: P
                 continue
             lemma = row.get("word")
             part_of_speech = profile.part_of_speech_of_row(row)
-            if not isinstance(lemma, str) or not lemma.strip() or part_of_speech is None:
+            if (
+                not isinstance(lemma, str)
+                or not lemma.strip()
+                or part_of_speech is None
+            ):
                 continue
             if "form-of" in (row.get("tags") or []):
                 inflection = profile.inflection_tags_of_row(row)
@@ -351,7 +365,10 @@ def _sorted_chunks(profile: LanguageProfile, dump_path: Path, chunk_directory: P
                     continue
                 lemma_of_form, tags = inflection
                 key = (lemma_of_form, part_of_speech)
-                kind, payload = "inflection", {"form": lemma.strip(), "tags": sorted(tags)}
+                kind, payload = (
+                    "inflection",
+                    {"form": lemma.strip(), "tags": sorted(tags)},
+                )
             else:
                 key = (lemma.strip(), part_of_speech)
                 kind, payload = "row", _slim_row(row)
@@ -375,8 +392,12 @@ def _chunk_items(chunk_path: Path) -> Iterator[list[Any]]:
 def _lexical_entry_records(
     profile: LanguageProfile, chunk_paths: list[Path]
 ) -> Iterator[LexicalEntryRecord]:
-    items = heapq.merge(*(_chunk_items(path) for path in chunk_paths), key=lambda item: item[:3])
-    for (lemma, part_of_speech), group in itertools.groupby(items, key=lambda item: (item[0], item[1])):
+    items = heapq.merge(
+        *(_chunk_items(path) for path in chunk_paths), key=lambda item: item[:3]
+    )
+    for (lemma, part_of_speech), group in itertools.groupby(
+        items, key=lambda item: (item[0], item[1])
+    ):
         rows: list[dict[str, Any]] = []
         inflections: list[dict[str, Any]] = []
         for *_, kind, payload in group:
@@ -423,7 +444,9 @@ def treat_dump(
     # The chunks go next to the output because /tmp can be held in memory.
     with tempfile.TemporaryDirectory(dir=output_path.parent) as chunk_directory:
         chunk_paths = _sorted_chunks(profile, dump_path, Path(chunk_directory))
-        write_records(output_path, counted(_lexical_entry_records(profile, chunk_paths)))
+        write_records(
+            output_path, counted(_lexical_entry_records(profile, chunk_paths))
+        )
     return counts
 
 
@@ -480,7 +503,9 @@ def read_lexical_entry_glosses(path: Path) -> Iterator[dict[str, Any]]:
                 "language_tag": entry["language_tag"],
                 "lemma": entry["lemma"],
                 "part_of_speech": entry["part_of_speech"],
-                "senses": [{"source_gloss": sense["source_gloss"]} for sense in entry["senses"]],
+                "senses": [
+                    {"source_gloss": sense["source_gloss"]} for sense in entry["senses"]
+                ],
             }
         }
 

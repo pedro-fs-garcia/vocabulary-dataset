@@ -128,9 +128,9 @@ def test_treat_omw_translations_writes_pairs(tmp_path: Path) -> None:
                     "senses": [
                         {
                             "source_gloss": "ticket",
-                                "presentation_text": "billete",
+                            "presentation_text": "billete",
                             "features": {},
-                                "variety_tags": [],
+                            "variety_tags": [],
                         }
                     ],
                 }
@@ -146,9 +146,9 @@ def test_treat_omw_translations_writes_pairs(tmp_path: Path) -> None:
                     "senses": [
                         {
                             "source_gloss": "ticket",
-                                "presentation_text": "bilhete",
+                            "presentation_text": "bilhete",
                             "features": {},
-                                "variety_tags": [],
+                            "variety_tags": [],
                         }
                     ],
                 }

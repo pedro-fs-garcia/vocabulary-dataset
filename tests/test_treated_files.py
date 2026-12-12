@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from vocabulary_dataset import PROJECT_ROOT, treated_files, write_attribution
+from vocabulary_dataset import PROJECT_ROOT, treated_files, write_documentation
 from vocabulary_dataset.treated_files import (
     read_records,
     treated_path,
@@ -59,7 +59,10 @@ def test_records_are_written_from_an_iterator_in_chunks(
 
     write_records(path, iter(records))
 
-    assert path.read_text(encoding="utf-8") == json.dumps(records, ensure_ascii=False, indent=2) + "\n"
+    assert (
+        path.read_text(encoding="utf-8")
+        == json.dumps(records, ensure_ascii=False, indent=2) + "\n"
+    )
 
 
 def test_no_records_are_written_as_an_empty_array(tmp_path: Path) -> None:
@@ -70,11 +73,12 @@ def test_no_records_are_written_as_an_empty_array(tmp_path: Path) -> None:
     assert path.read_text(encoding="utf-8") == "[]\n"
 
 
-def test_the_attribution_is_written_into_the_treated_data_directory(
+def test_the_documentation_is_written_into_the_treated_data_directory(
     tmp_path: Path,
 ) -> None:
-    write_attribution(tmp_path)
+    write_documentation(tmp_path)
 
-    assert (tmp_path / "ATTRIBUTION.md").read_text(encoding="utf-8") == (
-        PROJECT_ROOT / "ATTRIBUTION.md"
-    ).read_text(encoding="utf-8")
+    for name in ("ATTRIBUTION.md", "docs/dataset.md", "docs/sources.md"):
+        assert (tmp_path / name).read_text(encoding="utf-8") == (
+            PROJECT_ROOT / name
+        ).read_text(encoding="utf-8")

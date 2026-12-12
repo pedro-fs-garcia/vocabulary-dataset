@@ -57,6 +57,7 @@ KAIKKI_MOOD_TAGS: dict[str, FeatureValue] = {
     "conditional": "Cnd",
 }
 
+
 class Form(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -161,6 +162,65 @@ class SenseTranslationRecord(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     sense_translation: SenseTranslation
+
+
+class Frequency(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    language_tag: str
+    lemma: str
+    part_of_speech: PartOfSpeech
+    count: int
+    rank: int
+    share: float
+
+
+class FrequencyRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    frequency: Frequency
+
+
+class SentenceOrigin(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    dataset: Literal["tatoeba"]
+    id: int
+
+
+class SentenceTranslation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    language_tag: str
+    text: str
+    author: str | None
+
+
+class LexicalEntryInSentence(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    lemma: str
+    part_of_speech: PartOfSpeech
+    form: str
+    start: int
+    end: int
+
+
+class Sentence(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    language_tag: str
+    origin: SentenceOrigin
+    text: str
+    author: str | None
+    translations: list[SentenceTranslation]
+    lexical_entries: list[LexicalEntryInSentence]
+
+
+class SentenceRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    sentence: Sentence
 
 
 SenseSynonyms = list[SenseSynonymRecord]

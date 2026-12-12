@@ -45,7 +45,10 @@ def test_sense_carries_examples_topics_and_categories(tmp_path: Path) -> None:
                     {
                         "glosses": ["Vivienda."],
                         "sense_index": "1",
-                        "examples": [{"text": "Mi casa es grande."}, {"text": "Su casa."}],
+                        "examples": [
+                            {"text": "Mi casa es grande."},
+                            {"text": "Su casa."},
+                        ],
                         "topics": ["buildings"],
                         "categories": ["ES:Edificios"],
                     }
@@ -96,8 +99,14 @@ def test_quotations_of_published_works_are_left_out_of_the_examples(
                         "sense_index": "1",
                         "examples": [
                             {"text": "Mi casa es grande."},
-                            {"text": "La casa del río.", "ref": "Autora. Novela (1990)."},
-                            {"text": "1990, Author, Novel\nA house.", "type": "quotation"},
+                            {
+                                "text": "La casa del río.",
+                                "ref": "Autora. Novela (1990).",
+                            },
+                            {
+                                "text": "1990, Author, Novel\nA house.",
+                                "type": "quotation",
+                            },
                         ],
                     }
                 ],
@@ -190,7 +199,10 @@ def test_relations_listed_on_a_sense_belong_to_that_sense(tmp_path: Path) -> Non
                 "pos": "adj",
                 "lang_code": "en",
                 "senses": [
-                    {"glosses": ["Unconstrained."], "antonyms": [{"word": "constrained"}]},
+                    {
+                        "glosses": ["Unconstrained."],
+                        "antonyms": [{"word": "constrained"}],
+                    },
                     {"glosses": ["Costing nothing."]},
                 ],
             }

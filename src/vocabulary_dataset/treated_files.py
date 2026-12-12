@@ -26,7 +26,9 @@ def treated_path(directory: Path, language_tag: str, kind: str) -> Path:
 def _record_texts(records: Iterable[Any]) -> Iterator[str]:
     separator = "[\n  "
     for record in records:
-        yield separator + json.dumps(record, ensure_ascii=False, indent=2).replace("\n", "\n  ")
+        yield separator + json.dumps(record, ensure_ascii=False, indent=2).replace(
+            "\n", "\n  "
+        )
         separator = ",\n  "
     yield "[]\n" if separator == "[\n  " else "\n]\n"
 

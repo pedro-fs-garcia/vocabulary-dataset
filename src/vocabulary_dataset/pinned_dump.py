@@ -73,6 +73,12 @@ def load_pinned_dump(language_tag: str) -> PinnedDump:
     return PinnedDump(url=language_pin["url"], sha256=language_pin["sha256"])
 
 
+def load_pinned_omw() -> PinnedDump:
+    with PINNED_DUMP_PATH.open("rb") as file:
+        omw_pin = tomllib.load(file)["omw"]
+    return PinnedDump(url=omw_pin["url"], sha256=omw_pin["sha256"])
+
+
 def verify_dump(dump_path: Path, sha256: str) -> None:
     digest = hashlib.sha256()
     with dump_path.open("rb") as file:

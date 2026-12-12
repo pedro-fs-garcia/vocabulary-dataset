@@ -16,6 +16,7 @@ from vocabulary_dataset.frequency import (
     treat_frequencies,
 )
 from vocabulary_dataset.pinned_dump import PinnedCorpus
+from vocabulary_dataset.schemas import FrequencyRecord
 
 
 def test_sentences_are_sampled_by_a_fixed_stride(tmp_path: Path) -> None:
@@ -39,13 +40,19 @@ def test_a_sentence_counts_each_word_by_its_text_part_of_speech_and_lemma() -> N
 
     counts = count_sentence(tokens, {})
 
-    assert counts.tokens == Counter({("las", "DET", "el"): 1, ("casas", "NOUN", "casa"): 1})
+    assert counts.tokens == Counter(
+        {("las", "DET", "el"): 1, ("casas", "NOUN", "casa"): 1}
+    )
     assert counts.multiwords == Counter()
     assert counts.total == 2
 
 
 def test_the_words_of_a_multiword_lexical_entry_count_only_for_the_entry() -> None:
-    tokens = [("Llegó", "VERB", "llegar"), ("a", "ADP", "a"), ("tiempo", "NOUN", "tiempo")]
+    tokens = [
+        ("Llegó", "VERB", "llegar"),
+        ("a", "ADP", "a"),
+        ("tiempo", "NOUN", "tiempo"),
+    ]
     multiwords = {("a", "tiempo"): [("a tiempo", "ADV")]}
 
     counts = count_sentence(tokens, multiwords)
@@ -78,7 +85,9 @@ def entry(lemma: str, part_of_speech: str, *forms: str) -> dict[str, Any]:
     }
 
 
-def frequencies(records: list[dict[str, Any]]) -> dict[tuple[str, str], tuple[int, int, float]]:
+def frequencies(
+    records: list[dict[str, Any]],
+) -> dict[tuple[str, str], tuple[int, int, float]]:
     return {
         (r["frequency"]["lemma"], r["frequency"]["part_of_speech"]): (
             r["frequency"]["count"],
@@ -95,7 +104,21 @@ def test_a_word_counts_for_the_entry_that_has_its_form_and_part_of_speech() -> N
 
     records = resolve_frequencies(tokens, Counter(), 8, entries, "es")
 
-    assert frequencies(records) == {("casa", "NOUN"): (3, 1, 3 / 8), ("casar", "VERB"): (1, 2, 1 / 8)}
+    assert frequencies(records) == {
+        ("casa", "NOUN"): (3, 1, 3 / 8),
+        ("casar", "VERB"): (1, 2, 1 / 8),
+    }
+
+
+def test_frequency_records_follow_the_frequency_record_type() -> None:
+    entries = [entry("casa", "NOUN", "casa", "casas")]
+    tokens = Counter({("casas", "NOUN", "casa"): 3})
+
+    records = resolve_frequencies(tokens, Counter(), 8, entries, "es")
+
+    assert [
+        FrequencyRecord.model_validate(record).model_dump() for record in records
+    ] == records
 
 
 def test_the_lemma_picks_between_entries_that_share_a_form() -> None:
@@ -114,7 +137,9 @@ def test_a_word_that_stays_ambiguous_is_not_counted() -> None:
     assert resolve_frequencies(tokens, Counter(), 2, entries, "es") == []
 
 
-def test_a_word_tagged_with_another_part_of_speech_counts_for_the_only_entry_with_its_form() -> None:
+def test_a_word_tagged_with_another_part_of_speech_counts_for_the_only_entry_with_its_form() -> (
+    None
+):
     entries = [entry("policía", "NOUN", "policía", "policías")]
     tokens = Counter({("policía", "PROPN", "Policía"): 5})
 
@@ -123,8 +148,14 @@ def test_a_word_tagged_with_another_part_of_speech_counts_for_the_only_entry_wit
     assert frequencies(records) == {("policía", "NOUN"): (5, 1, 1.0)}
 
 
-def test_the_lemma_picks_between_entries_of_other_parts_of_speech_that_share_a_form() -> None:
-    entries = [entry("Ver", "VERB", "ve"), entry("ir", "VERB", "ve"), entry("ve", "NOUN", "ve")]
+def test_the_lemma_picks_between_entries_of_other_parts_of_speech_that_share_a_form() -> (
+    None
+):
+    entries = [
+        entry("Ver", "VERB", "ve"),
+        entry("ir", "VERB", "ve"),
+        entry("ve", "NOUN", "ve"),
+    ]
     tokens = Counter({("ve", "PROPN", "ver"): 2})
 
     records = resolve_frequencies(tokens, Counter(), 2, entries, "es")
@@ -132,7 +163,9 @@ def test_the_lemma_picks_between_entries_of_other_parts_of_speech_that_share_a_f
     assert frequencies(records) == {("Ver", "VERB"): (2, 1, 1.0)}
 
 
-def test_a_word_tagged_with_another_part_of_speech_stays_uncounted_when_several_entries_have_its_form() -> None:
+def test_a_word_tagged_with_another_part_of_speech_stays_uncounted_when_several_entries_have_its_form() -> (
+    None
+):
     entries = [entry("ir", "VERB", "ve"), entry("ver", "VERB", "ve")]
     tokens = Counter({("ve", "PROPN", "Ve"): 2})
 
@@ -163,14 +196,18 @@ def test_multiword_counts_join_the_ranking_and_ties_follow_the_lemma() -> None:
 
 
 def test_the_tagger_counts_the_words_of_the_sentences() -> None:
-    counts = tag_sentences("es_core_news_sm", ["Las casas son grandes."], {}, processes=1)
+    counts = tag_sentences(
+        "es_core_news_sm", ["Las casas son grandes."], {}, processes=1
+    )
 
     assert counts.tokens[("casas", "NOUN", "casa")] == 1
     assert counts.tokens[("grandes", "ADJ", "grande")] == 1
     assert counts.total == 4
 
 
-def test_frequencies_are_counted_from_the_sampled_corpus_and_cached(tmp_path: Path) -> None:
+def test_frequencies_are_counted_from_the_sampled_corpus_and_cached(
+    tmp_path: Path,
+) -> None:
     corpus_path = tmp_path / "es.txt.gz"
     with gzip.open(corpus_path, "wt", encoding="utf-8") as file:
         file.write("La casa.\nOtra frase.\nMi casa grande.\nUna frase.\n")
@@ -180,11 +217,21 @@ def test_frequencies_are_counted_from_the_sampled_corpus_and_cached(tmp_path: Pa
     entries = [entry("casa", "NOUN", "casa", "casas"), entry("grande", "ADJ", "grande")]
 
     records, total = treat_frequencies(
-        "es", corpus_path, pinned_corpus, lambda: entries, tmp_path / "cache", processes=1
+        "es",
+        corpus_path,
+        pinned_corpus,
+        lambda: entries,
+        tmp_path / "cache",
+        processes=1,
     )
     corpus_path.unlink()
     cached_records, cached_total = treat_frequencies(
-        "es", corpus_path, pinned_corpus, lambda: entries, tmp_path / "cache", processes=1
+        "es",
+        corpus_path,
+        pinned_corpus,
+        lambda: entries,
+        tmp_path / "cache",
+        processes=1,
     )
 
     assert frequencies(records) == {
@@ -210,7 +257,9 @@ def test_lexical_entries_are_read_one_by_one_with_only_what_frequency_needs(
         }
         for lemma in ("casa", "a tiempo")
     ]
-    path.write_text(json.dumps(full, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    path.write_text(
+        json.dumps(full, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
 
     assert list(read_lexical_entries(path)) == [
         entry("casa", "NOUN", "casa"),

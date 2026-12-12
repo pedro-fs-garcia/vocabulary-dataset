@@ -42,9 +42,19 @@ def conjunction(tag: str, title: str | None, *glosses: str) -> dict[str, Any]:
             ["Conjunción disyuntiva.", "Introduce una oración subordinada."],
             None,
         ),
-        ("pt", "Conjunção", ["conjunção coordenativa adversativa, indicando contraste"], "CCONJ"),
+        (
+            "pt",
+            "Conjunção",
+            ["conjunção coordenativa adversativa, indicando contraste"],
+            "CCONJ",
+        ),
         ("pt", "Conjunção", ["conjunção subordinativa causal: porque, pois"], "SCONJ"),
-        ("pt", "Conjunção", ["orações subordinadas integrantes", "coordenadas explicativas"], None),
+        (
+            "pt",
+            "Conjunção",
+            ["orações subordinadas integrantes", "coordenadas explicativas"],
+            None,
+        ),
         ("pt", "Conjunção", ["apesar de"], None),
         (
             "en",

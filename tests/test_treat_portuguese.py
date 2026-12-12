@@ -39,7 +39,9 @@ def form_of_row(word: str, pos: str, gloss: str, lemma: str) -> dict[str, Any]:
         "pos": pos,
         "lang_code": "pt",
         "tags": ["form-of"],
-        "senses": [{"glosses": [gloss], "tags": ["form-of"], "form_of": [{"word": lemma}]}],
+        "senses": [
+            {"glosses": [gloss], "tags": ["form-of"], "form_of": [{"word": lemma}]}
+        ],
     }
 
 
@@ -65,14 +67,23 @@ def test_verb_forms_follow_the_portuguese_tags(tmp_path: Path) -> None:
                         "form": "chegava",
                         "tags": [*person, "indicative", "past", "continuative"],
                     },
-                    {"form": "chegarei", "tags": [*person, "indicative", "future", "present"]},
-                    {"form": "chegaria", "tags": [*person, "indicative", "future", "past"]},
+                    {
+                        "form": "chegarei",
+                        "tags": [*person, "indicative", "future", "present"],
+                    },
+                    {
+                        "form": "chegaria",
+                        "tags": [*person, "indicative", "future", "past"],
+                    },
                     {
                         "form": "chegue",
                         "tags": [*person, "subjunctive", "conjunctive", "present"],
                     },
                     {"form": "chegara", "tags": [*person, "indicative", "pluperfect"]},
-                    {"form": "não chegues", "tags": ["singular", "second-person", "imperative", "negative"]},
+                    {
+                        "form": "não chegues",
+                        "tags": ["singular", "second-person", "imperative", "negative"],
+                    },
                 ],
             )
         ],
@@ -149,7 +160,12 @@ def test_senses_that_only_spell_another_word_differently_are_skipped(
             row("'cê", "pron", ["grafia alternativa de cê"]),
             row("cê", "pron", ["Forma alternativa de você", "tu ou você"]),
             row("tá", "intj", ["Ortografia antiga de está"]),
-            row("bilhete", "noun", ["variante ortográfica de bilhete"], tags=["masculine"]),
+            row(
+                "bilhete",
+                "noun",
+                ["variante ortográfica de bilhete"],
+                tags=["masculine"],
+            ),
         ],
     )
 
@@ -194,7 +210,12 @@ def test_memory_stays_within_a_few_chunks_however_large_the_dump(
     with dump_path.open("w", encoding="utf-8") as dump:
         for number in range(6_000):
             gloss = f"{number} " + "papel dobrado " * 140
-            dump.write(json.dumps(row(f"palavra{number:05}", "noun", [gloss]), ensure_ascii=False) + "\n")
+            dump.write(
+                json.dumps(
+                    row(f"palavra{number:05}", "noun", [gloss]), ensure_ascii=False
+                )
+                + "\n"
+            )
 
     tracemalloc.start()
     try:
