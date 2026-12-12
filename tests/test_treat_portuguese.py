@@ -81,6 +81,15 @@ def test_verb_forms_follow_the_portuguese_tags(tmp_path: Path) -> None:
                     },
                     {"form": "chegara", "tags": [*person, "indicative", "pluperfect"]},
                     {
+                        "form": "chega",
+                        "tags": [
+                            "singular",
+                            "second-person",
+                            "imperative",
+                            "affirmative",
+                        ],
+                    },
+                    {
                         "form": "não chegues",
                         "tags": ["singular", "second-person", "imperative", "negative"],
                     },
@@ -100,6 +109,7 @@ def test_verb_forms_follow_the_portuguese_tags(tmp_path: Path) -> None:
         "chegarei": {**finite, "Mood": "Ind", "Tense": "Fut"},
         "chegaria": {**finite, "Mood": "Cnd"},
         "chegue": {**finite, "Mood": "Sub", "Tense": "Pres"},
+        "chega": {"VerbForm": "Fin", "Mood": "Imp", "Person": "2", "Number": "Sing"},
     }
 
 
@@ -128,6 +138,34 @@ def test_noun_forms_come_from_the_rows_that_inflect_it(tmp_path: Path) -> None:
         "bilhete": {"Number": "Sing"},
         "bilhetes": {"Number": "Plur"},
     }
+
+
+def test_rows_marked_as_forms_that_inflect_no_noun_make_no_lexical_entry(
+    tmp_path: Path,
+) -> None:
+    entries = treat(
+        tmp_path,
+        [
+            row("chegar", "verb", ["vir"]),
+            form_of_row(
+                "chegou",
+                "verb",
+                "terceira pessoa do pretérito perfeito do indicativo de chegar.",
+                "chegar",
+            ),
+            row("chicote", "noun", ["tira de couro"], tags=["masculine"]),
+            form_of_row("chicotinho", "noun", "diminutivo de chicote", "chicote"),
+            {
+                "word": "dois",
+                "pos": "noun",
+                "lang_code": "pt",
+                "tags": ["form-of"],
+                "senses": [{"glosses": ["plural de dois"]}],
+            },
+        ],
+    )
+
+    assert sorted(entry["lemma"] for entry in entries) == ["chegar", "chicote"]
 
 
 def test_presentation_text_has_the_portuguese_article_and_varieties(

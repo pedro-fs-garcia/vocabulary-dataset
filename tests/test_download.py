@@ -1,4 +1,3 @@
-import functools
 import gzip
 import hashlib
 import http.server
@@ -9,27 +8,33 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+import requests
 
 from vocabulary_dataset import download
 from vocabulary_dataset.download import (
     compressed_source,
     kaikki_source,
+    verified_kaikki_dump,
     verified_omw_source,
+    verified_opensubtitles_corpus,
 )
-from vocabulary_dataset.pinned_dump import DumpChecksumError, PinnedDump
+from vocabulary_dataset.pinned_dump import DumpChecksumError, PinnedCorpus, PinnedDump
+
+
+class ShortBodyHandler(http.server.BaseHTTPRequestHandler):
+    def do_GET(self) -> None:
+        self.send_response(200)
+        self.send_header("Content-Length", "100")
+        self.end_headers()
+        self.wfile.write(b"0123456789")
 
 
 @pytest.fixture
-def served_directory(tmp_path: Path) -> Iterator[tuple[Path, str]]:
-    served = tmp_path / "served"
-    served.mkdir()
-    handler = functools.partial(
-        http.server.SimpleHTTPRequestHandler, directory=str(served)
-    )
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+def short_body_url() -> Iterator[str]:
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), ShortBodyHandler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
-    yield served, f"http://127.0.0.1:{server.server_port}"
+    yield f"http://127.0.0.1:{server.server_port}"
     server.shutdown()
 
 
@@ -151,3 +156,96 @@ def test_verified_omw_source_rejects_another_archive(
         verified_omw_source(tmp_path / "omw")
 
     assert not (tmp_path / "omw" / "omw-2.0").exists()
+
+
+def test_verified_kaikki_dump_returns_the_pinned_dump(
+    served_directory: tuple[Path, str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    served, url = served_directory
+    (served / "xx-extract.jsonl.gz").write_bytes(gzip.compress(b'{"word": "a"}\n'))
+    sha256 = hashlib.sha256(b'{"word": "a"}\n').hexdigest()
+    pinned_dump_by_language_tag = {
+        "xx": PinnedDump(url=f"{url}/xx-extract.jsonl.gz", sha256=sha256)
+    }
+    monkeypatch.setattr(
+        download, "load_pinned_dump", pinned_dump_by_language_tag.__getitem__
+    )
+
+    path = verified_kaikki_dump("xx", tmp_path / "xx")
+
+    assert path.read_bytes() == b'{"word": "a"}\n'
+
+
+def test_verified_kaikki_dump_rejects_another_dump(
+    served_directory: tuple[Path, str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    served, url = served_directory
+    (served / "xx-extract.jsonl.gz").write_bytes(gzip.compress(b'{"word": "a"}\n'))
+    pinned_dump_by_language_tag = {
+        "xx": PinnedDump(url=f"{url}/xx-extract.jsonl.gz", sha256="0" * 64)
+    }
+    monkeypatch.setattr(
+        download, "load_pinned_dump", pinned_dump_by_language_tag.__getitem__
+    )
+
+    with pytest.raises(DumpChecksumError):
+        verified_kaikki_dump("xx", tmp_path / "xx")
+
+
+def test_verified_opensubtitles_corpus_returns_the_pinned_corpus(
+    served_directory: tuple[Path, str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    served, url = served_directory
+    (served / "xx.txt.gz").write_bytes(gzip.compress(b"hola\n"))
+    sha256 = hashlib.sha256((served / "xx.txt.gz").read_bytes()).hexdigest()
+    pinned_corpus_by_language_tag = {
+        "xx": PinnedCorpus(
+            url=f"{url}/xx.txt.gz", sha256=sha256, sample_every=1, model="xx_model"
+        )
+    }
+    monkeypatch.setattr(
+        download, "load_pinned_corpus", pinned_corpus_by_language_tag.__getitem__
+    )
+
+    path = verified_opensubtitles_corpus("xx", tmp_path / "xx")
+
+    assert gzip.decompress(path.read_bytes()) == b"hola\n"
+
+
+def test_verified_opensubtitles_corpus_rejects_another_corpus(
+    served_directory: tuple[Path, str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    served, url = served_directory
+    (served / "xx.txt.gz").write_bytes(gzip.compress(b"hola\n"))
+    pinned_corpus_by_language_tag = {
+        "xx": PinnedCorpus(
+            url=f"{url}/xx.txt.gz", sha256="0" * 64, sample_every=1, model="xx_model"
+        )
+    }
+    monkeypatch.setattr(
+        download, "load_pinned_corpus", pinned_corpus_by_language_tag.__getitem__
+    )
+
+    with pytest.raises(DumpChecksumError):
+        verified_opensubtitles_corpus("xx", tmp_path / "xx")
+
+
+def test_an_interrupted_download_leaves_no_file(
+    short_body_url: str, tmp_path: Path
+) -> None:
+    with pytest.raises(requests.exceptions.RequestException):
+        compressed_source(f"{short_body_url}/xx.txt.gz", tmp_path / "xx")
+
+    assert list((tmp_path / "xx").iterdir()) == []
+
+
+def test_kaikki_source_leaves_no_file_when_the_dump_is_not_gzip(
+    served_directory: tuple[Path, str], tmp_path: Path
+) -> None:
+    served, url = served_directory
+    (served / "xx-extract.jsonl.gz").write_bytes(b'{"word": "a"}\n')
+
+    with pytest.raises(gzip.BadGzipFile):
+        kaikki_source(f"{url}/xx-extract.jsonl.gz", tmp_path / "xx")
+
+    assert list((tmp_path / "xx").iterdir()) == []

@@ -292,11 +292,18 @@ def test_feminine_noun_starting_with_a_stressed_a_takes_el(tmp_path: Path) -> No
                 hyphenations=[{"parts": ["a", "mi", "ga"]}],
                 categories=["ES:Palabras llanas"],
             ),
+            row("águila", "noun", ["Ave rapaz."], tags=["feminine"]),
+            row("ardilla", "noun", ["Roedor pequeño."], tags=["feminine"]),
         ],
     )
 
     presentation = {e["lemma"]: e["senses"][0]["presentation_text"] for e in entries}
-    assert presentation == {"agua": "el agua", "amiga": "la amiga"}
+    assert presentation == {
+        "agua": "el agua",
+        "amiga": "la amiga",
+        "águila": "el águila",
+        "ardilla": "la ardilla",
+    }
 
 
 def test_adjective_forms_carry_gender_and_number(tmp_path: Path) -> None:
