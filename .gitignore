@@ -1,0 +1,11 @@
+.venv/
+venv/
+__pycache__/
+kaikki/
+omw/
+treated_data/*/*.json
+treated_data/ATTRIBUTION.md
+.pytest_cache/
+.ruff_cache/
+dump/
+SOURCE-DATA-ISSUES.md

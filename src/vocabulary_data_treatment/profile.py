@@ -1,0 +1,22 @@
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import Any
+
+from vocabulary_data_treatment.schemas import PartOfSpeech
+
+
+def no_inflection(row: dict[str, Any]) -> tuple[str, set[str]] | None:
+    return None
+
+
+@dataclass(frozen=True)
+class LanguageProfile:
+    tag: str
+    part_of_speech_of_row: Callable[[dict[str, Any]], PartOfSpeech | None]
+    variety_tag_by_country_tag: dict[str, str]
+    verb_form_features: Callable[[set[str]], dict[str, str] | None]
+    presentation_text: Callable[[dict[str, Any], str, str, str | None], str]
+    inflection_tags_of_row: Callable[
+        [dict[str, Any]], tuple[str, set[str]] | None
+    ] = field(default=no_inflection)
+    skipped_gloss_prefixes: tuple[str, ...] = ()

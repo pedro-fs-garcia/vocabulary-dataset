@@ -1,0 +1,114 @@
+from __future__ import annotations
+
+import bz2
+import io
+import tarfile
+from pathlib import Path
+from typing import Any
+
+from vocabulary_data_treatment.pinned_dump import load_pinned_tatoeba
+from vocabulary_data_treatment.sentences import (
+    TatoebaSentence,
+    read_tatoeba_sentences,
+    read_tatoeba_translations,
+    treat_sentences,
+)
+
+
+def write_sentences(path: Path, rows: list[tuple[int, str, str, str | None]]) -> None:
+    content = "".join(
+        f"{id_}\t{lang}\t{text}\t{author or '\\N'}\t\\N\t2020-01-01 00:00:00\n"
+        for id_, lang, text, author in rows
+    )
+    path.write_bytes(bz2.compress(content.encode()))
+
+
+def write_links(path: Path, links: list[tuple[int, int]]) -> None:
+    content = "".join(f"{a}\t{b}\n" for a, b in links).encode()
+    with tarfile.open(path, "w:bz2") as archive:
+        info = tarfile.TarInfo("links.csv")
+        info.size = len(content)
+        archive.addfile(info, io.BytesIO(content))
+
+
+def test_load_pinned_tatoeba_reads_the_repository_file() -> None:
+    pinned = load_pinned_tatoeba()
+
+    assert pinned.exported.count("-") == 2
+    assert pinned.links_url.endswith("/links.tar.bz2")
+    assert pinned.languages["es"].code == "spa"
+    assert pinned.languages["es"].url.endswith("/spa_sentences_detailed.tsv.bz2")
+    assert pinned.languages["es"].has_sentences is True
+    assert pinned.languages["en"].has_sentences is False
+
+
+def test_sentences_are_read_with_their_ids_and_authors(tmp_path: Path) -> None:
+    path = tmp_path / "spa_sentences_detailed.tsv.bz2"
+    write_sentences(path, [(1, "spa", "Hola.", "Shishir"), (2, "spa", "Adiós.", None)])
+
+    assert list(read_tatoeba_sentences(path)) == [
+        TatoebaSentence(id=1, text="Hola.", author="Shishir"),
+        TatoebaSentence(id=2, text="Adiós.", author=None),
+    ]
+
+
+def test_translations_keep_only_links_between_the_wanted_sentences(tmp_path: Path) -> None:
+    path = tmp_path / "links.tar.bz2"
+    write_links(path, [(1, 10), (10, 1), (1, 99), (2, 11), (2, 1)])
+
+    translations = read_tatoeba_translations(path, {1, 2}, {10, 11})
+
+    assert translations == {1: [10], 2: [11]}
+
+
+def entry(lemma: str, part_of_speech: str, *forms: str) -> dict[str, Any]:
+    return {
+        "lexical_entry": {
+            "lemma": lemma,
+            "part_of_speech": part_of_speech,
+            "forms": [{"text": form} for form in forms],
+        }
+    }
+
+
+def test_a_sentence_carries_its_translations_and_the_entries_it_contains(
+    tmp_path: Path,
+) -> None:
+    sentences_path = tmp_path / "spa_sentences_detailed.tsv.bz2"
+    write_sentences(
+        sentences_path,
+        [
+            (1, "spa", "Las casas son grandes.", "Shishir"),
+            (2, "spa", "Xyz.", "Shishir"),
+        ],
+    )
+    translations = {
+        1: [
+            ("en", TatoebaSentence(id=10, text="The houses are big.", author="CK")),
+            ("pt", TatoebaSentence(id=11, text="As casas são grandes.", author=None)),
+        ]
+    }
+    entries = [entry("casa", "NOUN", "casa", "casas"), entry("grande", "ADJ", "grande", "grandes")]
+
+    records = treat_sentences(
+        "es", "es_core_news_sm", sentences_path, translations, lambda: entries, processes=1
+    )
+
+    assert records == [
+        {
+            "sentence": {
+                "language_tag": "es",
+                "origin": {"dataset": "tatoeba", "id": 1},
+                "text": "Las casas son grandes.",
+                "author": "Shishir",
+                "translations": [
+                    {"language_tag": "en", "text": "The houses are big.", "author": "CK"},
+                    {"language_tag": "pt", "text": "As casas são grandes.", "author": None},
+                ],
+                "lexical_entries": [
+                    {"lemma": "casa", "part_of_speech": "NOUN", "form": "casas", "start": 4, "end": 9},
+                    {"lemma": "grande", "part_of_speech": "ADJ", "form": "grandes", "start": 14, "end": 21},
+                ],
+            }
+        }
+    ]

@@ -1,0 +1,48 @@
+[es]
+url = "https://kaikki.org/dictionary/downloads/es/es-extract.jsonl.gz"
+sha256 = "d38b48c84cb3a61cac0ff2d596871fb6c3bc574aaedfcbcfc667e1831d9e48fc"
+
+[pt]
+url = "https://kaikki.org/dictionary/downloads/pt/pt-extract.jsonl.gz"
+sha256 = "e3511d7818fee4ccc09ee4fe57b6dbe3fb4e26ac3381822f4e9822f89c8b3816"
+
+[en]
+url = "https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz"
+sha256 = "ce2b80e5ad1132f14cedd2f531a606e1f0c6aeab422d50515e88db13a16a59a7"
+
+[opensubtitles.es]
+url = "https://object.pouta.csc.fi/OPUS-OpenSubtitles/v2018/mono/es.txt.gz"
+sha256 = "388436a9322a6e5c60a7542ce4171f794a6d257d980210773129bb2923f6f28f"
+sample_every = 100
+model = "es_core_news_sm"
+
+[opensubtitles.pt]
+url = "https://object.pouta.csc.fi/OPUS-OpenSubtitles/v2018/mono/pt.txt.gz"
+sha256 = "c8248f19a117a002df52275ce64371098e8e53cc953b654e5eb1cd0408be93e3"
+sample_every = 60
+model = "pt_core_news_sm"
+
+[opensubtitles.en]
+url = "https://object.pouta.csc.fi/OPUS-OpenSubtitles/v2018/mono/en.txt.gz"
+sha256 = "1b176037f8d4af6a3d9b7aa5ab1fd567d93aff5f36a8f71d25d522a392083631"
+sample_every = 220
+model = "en_core_web_sm"
+
+[tatoeba]
+exported = "2026-12-12"
+links_url = "https://downloads.tatoeba.org/exports/links.tar.bz2"
+
+[tatoeba.es]
+code = "spa"
+url = "https://downloads.tatoeba.org/exports/per_language/spa/spa_sentences_detailed.tsv.bz2"
+has_sentences = true
+
+[tatoeba.pt]
+code = "por"
+url = "https://downloads.tatoeba.org/exports/per_language/por/por_sentences_detailed.tsv.bz2"
+has_sentences = true
+
+[tatoeba.en]
+code = "eng"
+url = "https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences_detailed.tsv.bz2"
+has_sentences = false

@@ -1,0 +1,30 @@
+# Code conventions
+
+These conventions apply to every change in the repository.
+
+- Before creating a function, type, module or file, search the repository for one that already does the job, and reuse or extend it.
+- Name every function, type, module and variable after the thing of the treated data it belongs to, with the term that `schemas.py` and README.md use, such as lexical entry, Sense, Form or sentence. The module that happens to read or write a thing does not own it, so a name never comes from that module.
+- A name such as `relation`, `link` or `association` says that things are connected and not what they are, so it names nothing. When the treated data has no term for a new thing, do not write a name for it into a doc or into code. Describe the thing in one sentence, propose names that come from that sentence and let the user choose.
+- A name never starts with a word that also reads as a verb, such as `set`, `get` or `list`, unless the name means that action.
+- Name a mapping after its values and its keys, such as `sentences_by_id_by_language_tag`. A function whose name mentions an input, such as `multiword_entries`, has a parameter whose name shows that input, such as `lexical_entry_records`.
+- A type that names the parts of a value names each part in its own field, such as `TatoebaSentence(id, text, author)`. A tuple such as `tuple[int, str, str | None]` hides which part is which, so it is not such a type.
+- Name every parameter and variable after what it holds. When a function expects an input to be something and anything else is an error, name the input after that thing, even before it is checked, such as `tag` for a language tag. A generic name fits only an input whose kind is not known yet and whose check can have several valid outcomes. Never use `value`, `data`, `input` or `item` for an input of a known kind.
+- A name says explicitly what the thing is, holds or does, so the reader never has to read the body to understand it. Name the exact part it works on, such as `is_first_letter_uppercase` instead of `starts_uppercase`.
+- A global constant, which is a constant declared at the level of a module, has a name in all caps with underscores between the words, such as `CHUNK_CHARACTER_CAP`.
+- In a compound name, a noun in front of another noun means "of", so `sense_gloss` is the gloss of a Sense. When the relation is another one, say it with a preposition, such as `form_in_sentence` for the Form that a sentence uses.
+- Use the exact word for what a function does, and give that word the same meaning everywhere in the repository. `validate` only checks its input and raises an error, leaving the input unchanged. `normalize` rewrites its input into its canonical form and fails only when it cannot. `parse` turns text into a typed value. Name a function after the result it returns, never after its failure case or part of what it does. Before naming something, say in one sentence what it is or does. If that sentence needs "is both" or "is either", the word is wrong or the thing is two things.
+- In comments and docstrings, write an adjective together with its noun, such as "the normalized tag", never set off by commas as if it were a separate item. Name a variable after the noun it holds, with the adjective in front, such as `normalized_tag`, never the adjective alone.
+- An algorithm that is not part of one kind of data, such as the similarity of two glosses, lives in its own module named after it, such as `similarity.py`. The other modules call it and never hold its formulas.
+- Before creating a file, find where the repository keeps files of the same kind and put it there. If the repository has none of its kind, state the file's path in the plan before creating it.
+- Never read, compute or write data that nothing uses.
+- A change deletes the code it leaves unused, such as functions, types, modules, files and dependencies. Do not keep code for later use, comment code out or keep a compatibility layer.
+- Do not split one operation into a public function and a private function with the same name, where the public one only wraps the private one. Write one function.
+- Add a comment only for a non-obvious constraint the code cannot express, in one short line.
+- A comment, a docstring or an error message never names a requirement, an issue or a task, such as "#17". An error message says what is wrong in words the reader understands.
+- A comment or docstring names every thing it mentions, with its exact identifier, and describes only the function it documents, never the behavior of other code. A phrase such as "the lookups" or "those" that the reader cannot trace to one identifier is wrong.
+- Code never holds history, storyline, narrative or chronology, such as "used to", "previously" or "instead of X". A comment describes current behavior only. History belongs in git and only in git.
+- Hard rule for every comment and docstring: it is clear, and every word in it means something the reader needs. It states what the function does in one short, plain sentence, such as "returns the sentences of a Tatoeba export with their authors". It never restates the name, the signature or the parameters, never describes how the function does it, and never strings together words that say nothing. Delete a sentence that the reader can lose without losing anything.
+- A comment on a constant or a value says what the value means in the terms of the treated data. It never describes what "the code" does with the value.
+- A docstring says, in as few words as possible, what the function does, the errors its callers check for and the preconditions they must meet. It does not repeat what the name or signature already says, list errors that no caller distinguishes, end with a catch-all such as "or any other error", or describe internal logic such as caching, chunking or how a result is built.
+- Before reporting a task done, run `uv run ruff check .` and `uv run pytest`. Report every failure as it is. Do not skip, weaken or delete a check to make it pass.
+- Never start a code review, such as `/code-review`, unless the user asks for one.
