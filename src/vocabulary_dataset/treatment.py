@@ -9,9 +9,9 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-from vocabulary_data_treatment.dump_relations import parse_sense_numbers, sense_number
-from vocabulary_data_treatment.profile import LanguageProfile
-from vocabulary_data_treatment.schemas import (
+from vocabulary_dataset.dump_relations import parse_sense_numbers, sense_number
+from vocabulary_dataset.profile import LanguageProfile
+from vocabulary_dataset.schemas import (
     OMW_PART_OF_SPEECH_TO_UD,
     Form,
     LexicalEntry,
@@ -20,8 +20,8 @@ from vocabulary_data_treatment.schemas import (
     Relations,
     Sense,
 )
-from vocabulary_data_treatment.similarity import gloss_similarity
-from vocabulary_data_treatment.treated_files import (
+from vocabulary_dataset.similarity import gloss_similarity
+from vocabulary_dataset.treated_files import (
     CHUNK_CHARACTER_CAP,
     read_records,
     write_records,

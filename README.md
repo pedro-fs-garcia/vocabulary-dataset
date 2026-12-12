@@ -1,4 +1,4 @@
-# Vocabulary data treatment
+# Vocabulary dataset
 
 Treats the vocabulary datasets into files.
 

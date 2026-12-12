@@ -3,10 +3,10 @@ from pathlib import Path
 
 import pytest
 
-from vocabulary_data_treatment.pinned_dump import load_pinned_dump
-from vocabulary_data_treatment.profile import LanguageProfile
-from vocabulary_data_treatment.profiles import PROFILES, get_profile
-from vocabulary_data_treatment.treatment import treat_dump
+from vocabulary_dataset.pinned_dump import load_pinned_dump
+from vocabulary_dataset.profile import LanguageProfile
+from vocabulary_dataset.profiles import PROFILES, get_profile
+from vocabulary_dataset.treatment import treat_dump
 
 
 def test_get_profile_rejects_a_language_without_a_profile() -> None:

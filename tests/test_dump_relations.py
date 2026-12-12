@@ -6,13 +6,13 @@ from typing import Any
 
 import pytest
 
-from vocabulary_data_treatment.dump_relations import (
+from vocabulary_dataset.dump_relations import (
     parse_sense_numbers,
     read_dump_claims,
     treat_dump_synonyms,
     treat_dump_translations,
 )
-from vocabulary_data_treatment.profiles import get_profile
+from vocabulary_dataset.profiles import get_profile
 
 
 @pytest.mark.parametrize(

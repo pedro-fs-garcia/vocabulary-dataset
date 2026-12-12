@@ -4,7 +4,7 @@
 
 | Path | Contents |
 | --- | --- |
-| `src/vocabulary_data_treatment/` | The treatment code |
+| `src/vocabulary_dataset/` | The treatment code |
 | `tests/` | The tests, which pytest runs |
 | `pinned-dump.toml` | The URL of each download, with its checksum or its export date |
 | `ATTRIBUTION.md` | The license, sources and authors of the treated data |

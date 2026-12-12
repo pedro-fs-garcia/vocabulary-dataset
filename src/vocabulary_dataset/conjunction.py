@@ -1,6 +1,6 @@
 from typing import Any
 
-from vocabulary_data_treatment.schemas import PartOfSpeech
+from vocabulary_dataset.schemas import PartOfSpeech
 
 
 def conjunction_part_of_speech(

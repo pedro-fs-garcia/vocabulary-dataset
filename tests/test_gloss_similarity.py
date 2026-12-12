@@ -1,4 +1,4 @@
-from vocabulary_data_treatment.similarity import gloss_similarity
+from vocabulary_dataset.similarity import gloss_similarity
 
 
 def test_similar_texts_score_high() -> None:

@@ -6,7 +6,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from vocabulary_data_treatment.frequency import (
+from vocabulary_dataset.frequency import (
     count_sentence,
     counted_part_of_speech,
     read_lexical_entries,
@@ -15,7 +15,7 @@ from vocabulary_data_treatment.frequency import (
     tag_sentences,
     treat_frequencies,
 )
-from vocabulary_data_treatment.pinned_dump import PinnedCorpus
+from vocabulary_dataset.pinned_dump import PinnedCorpus
 
 
 def test_sentences_are_sampled_by_a_fixed_stride(tmp_path: Path) -> None:

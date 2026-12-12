@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from vocabulary_data_treatment.download import compressed_source, kaikki_source
+from vocabulary_dataset.download import compressed_source, kaikki_source
 
 
 @pytest.fixture

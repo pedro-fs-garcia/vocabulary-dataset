@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 from typing import Any
 
-from vocabulary_data_treatment.profiles import get_profile
-from vocabulary_data_treatment.treatment import treat_dump
+from vocabulary_dataset.profiles import get_profile
+from vocabulary_dataset.treatment import treat_dump
 
 RELATIONS = (
     "synonyms",

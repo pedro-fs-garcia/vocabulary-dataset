@@ -4,7 +4,7 @@ from typing import Any
 
 import pytest
 
-from vocabulary_data_treatment.profiles import get_profile
+from vocabulary_dataset.profiles import get_profile
 
 
 def conjunction(tag: str, title: str | None, *glosses: str) -> dict[str, Any]:

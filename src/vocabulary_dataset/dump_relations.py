@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from vocabulary_data_treatment.profile import LanguageProfile
+from vocabulary_dataset.profile import LanguageProfile
 
 SENSE_NUMBERS = re.compile(r"^\d+(?:[-–—]\d+)?(?:\s*,\s*\d+(?:[-–—]\d+)?)*$")
 

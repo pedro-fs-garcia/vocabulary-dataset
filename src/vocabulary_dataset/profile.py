@@ -2,7 +2,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
-from vocabulary_data_treatment.schemas import PartOfSpeech
+from vocabulary_dataset.schemas import PartOfSpeech
 
 
 def no_inflection(row: dict[str, Any]) -> tuple[str, set[str]] | None:

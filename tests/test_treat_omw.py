@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from vocabulary_data_treatment.treated_files import write_records
-from vocabulary_data_treatment.treatment import (
+from vocabulary_dataset.treated_files import write_records
+from vocabulary_dataset.treatment import (
     read_lexical_entry_glosses,
     treat_omw_synonyms,
     treat_omw_translations,

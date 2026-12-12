@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from vocabulary_data_treatment.pinned_dump import (
+from vocabulary_dataset.pinned_dump import (
     DumpChecksumError,
     load_pinned_corpus,
     load_pinned_dump,

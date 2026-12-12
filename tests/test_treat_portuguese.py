@@ -7,9 +7,9 @@ from typing import Any
 
 import pytest
 
-from vocabulary_data_treatment import treated_files, treatment
-from vocabulary_data_treatment.profiles import get_profile
-from vocabulary_data_treatment.treatment import treat_dump
+from vocabulary_dataset import treated_files, treatment
+from vocabulary_dataset.profiles import get_profile
+from vocabulary_dataset.treatment import treat_dump
 
 
 def treat(tmp_path: Path, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:

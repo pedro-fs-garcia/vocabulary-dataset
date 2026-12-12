@@ -1,8 +1,8 @@
 from typing import Any
 
-from vocabulary_data_treatment.conjunction import conjunction_part_of_speech
-from vocabulary_data_treatment.profile import LanguageProfile
-from vocabulary_data_treatment.schemas import PartOfSpeech
+from vocabulary_dataset.conjunction import conjunction_part_of_speech
+from vocabulary_dataset.profile import LanguageProfile
+from vocabulary_dataset.schemas import PartOfSpeech
 
 KAIKKI_PART_OF_SPEECH_TO_UD: dict[str, PartOfSpeech] = {
     "noun": "NOUN",

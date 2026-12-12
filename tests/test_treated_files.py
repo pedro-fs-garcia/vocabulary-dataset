@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from vocabulary_data_treatment import PROJECT_ROOT, treated_files, write_attribution
-from vocabulary_data_treatment.treated_files import (
+from vocabulary_dataset import PROJECT_ROOT, treated_files, write_attribution
+from vocabulary_dataset.treated_files import (
     read_records,
     treated_path,
     write_records,

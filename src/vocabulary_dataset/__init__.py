@@ -4,28 +4,28 @@ import os
 import shutil
 from pathlib import Path
 
-from vocabulary_data_treatment import download
-from vocabulary_data_treatment.dump_relations import (
+from vocabulary_dataset import download
+from vocabulary_dataset.dump_relations import (
     read_dump_claims,
     treat_dump_synonyms,
     treat_dump_translations,
 )
-from vocabulary_data_treatment.frequency import (
+from vocabulary_dataset.frequency import (
     read_lexical_entries,
     treat_frequencies,
 )
-from vocabulary_data_treatment.pinned_dump import (
+from vocabulary_dataset.pinned_dump import (
     load_pinned_corpus,
     load_pinned_tatoeba,
 )
-from vocabulary_data_treatment.profiles import PROFILES
-from vocabulary_data_treatment.sentences import (
+from vocabulary_dataset.profiles import PROFILES
+from vocabulary_dataset.sentences import (
     read_tatoeba_sentences,
     read_tatoeba_translations,
     treat_sentences,
 )
-from vocabulary_data_treatment.treated_files import treated_path, write_records
-from vocabulary_data_treatment.treatment import (
+from vocabulary_dataset.treated_files import treated_path, write_records
+from vocabulary_dataset.treatment import (
     read_lexical_entry_glosses,
     treat_dump,
     treat_omw_synonyms,

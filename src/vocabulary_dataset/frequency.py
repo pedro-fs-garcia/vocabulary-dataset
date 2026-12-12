@@ -10,8 +10,8 @@ from typing import Any
 
 import spacy
 
-from vocabulary_data_treatment.pinned_dump import PinnedCorpus
-from vocabulary_data_treatment.treated_files import read_records
+from vocabulary_dataset.pinned_dump import PinnedCorpus
+from vocabulary_dataset.treated_files import read_records
 
 CHUNK_SIZE = 2000
 COUNTED_PART_OF_SPEECH = {

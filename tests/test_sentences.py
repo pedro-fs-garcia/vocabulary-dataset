@@ -6,8 +6,8 @@ import tarfile
 from pathlib import Path
 from typing import Any
 
-from vocabulary_data_treatment.pinned_dump import load_pinned_tatoeba
-from vocabulary_data_treatment.sentences import (
+from vocabulary_dataset.pinned_dump import load_pinned_tatoeba
+from vocabulary_dataset.sentences import (
     TatoebaSentence,
     read_tatoeba_sentences,
     read_tatoeba_translations,

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from vocabulary_data_treatment.frequency import (
+from vocabulary_dataset.frequency import (
     EntryIndex,
     counted_part_of_speech,
     multiword_entries,

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import requests
 
-from vocabulary_data_treatment.pinned_dump import (
+from vocabulary_dataset.pinned_dump import (
     load_pinned_corpus,
     load_pinned_dump,
     verify_dump,
