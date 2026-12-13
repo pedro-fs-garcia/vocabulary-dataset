@@ -3,6 +3,7 @@ __pycache__/
 treated_data/*/*.json
 treated_data/ATTRIBUTION.md
 treated_data/docs/
+treated_data/*.json
 .pytest_cache/
 .ruff_cache/
 dump/

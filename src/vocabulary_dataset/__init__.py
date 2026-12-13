@@ -204,4 +204,7 @@ def main() -> None:
     write_frequencies(report)
     write_sentences(report)
 
+    (TREATED_DATA_DIR / "treatment-report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     print(json.dumps(report, ensure_ascii=False))

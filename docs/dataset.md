@@ -31,11 +31,12 @@ treated_data/
 │   ├── sense-translations.json    Spanish with Portuguese
 │   ├── frequencies.json
 │   └── sentences.json
-└── pt/
-    ├── lexical-entries.json
-    ├── sense-synonyms.json
-    ├── frequencies.json
-    └── sentences.json
+├── pt/
+│   ├── lexical-entries.json
+│   ├── sense-synonyms.json
+│   ├── frequencies.json
+│   └── sentences.json
+└── treatment-report.json
 ```
 
 | File | Contents | Sources |
@@ -54,11 +55,18 @@ have a `sentences.json`. English sentences occur only as translations.
 license, the authors and the citation of each source. `docs/` holds a copy of
 this document and of `sources.md`.
 
+`treatment-report.json` is a JSON object with the counts of each language under
+its language tag. The counts are the number of records in each file of the
+language and the number of Forms and Senses in its lexical entries. They also
+include the number of synonym and translation pairs from Wiktionary and the
+number of words counted in the subtitle sample.
+
 ## Records
 
-Each file is a JSON array of records. Each record is an object with one key,
-which names the kind of record, such as `lexical_entry`. The types in
-`src/vocabulary_dataset/schemas.py` define each record.
+Each file in a language directory is a JSON array of records. Each record is
+an object with one key, which names the kind of record, such as
+`lexical_entry`. The types in `src/vocabulary_dataset/schemas.py` define each
+record.
 
 Every field is always present. A field with no value has an empty list, an
 empty object or `null`.

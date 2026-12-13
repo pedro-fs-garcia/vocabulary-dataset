@@ -1,6 +1,31 @@
-# Vocabulary dataset
+# Vocabulary dataset for Spanish, Portuguese and English
 
-Treats the vocabulary datasets into files.
+This repository makes the vocabulary dataset, a lexical resource for Spanish,
+Portuguese and English in JSON, under CC BY-SA 4.0. It downloads Wiktionary,
+Open Multilingual Wordnet, OpenSubtitles and Tatoeba. It links all their data
+to one set of lexical entries and Senses, which come from Wiktionary.
+
+Each lexical entry has its lemma and its part of speech, as a Universal
+Dependencies tag. It also has its inflected Forms, its Senses with their
+glosses, its IPA pronunciations and its syllables. The other data refer to
+these lexical entries and Senses.
+
+- **Sense synonyms and Sense translations** pair Senses in one language and
+  between two languages. They come from Wiktionary and Open Multilingual
+  Wordnet.
+- **Frequencies** rank each lexical entry by its count in a sample of film and
+  TV subtitles from OpenSubtitles.
+- **Sentences** are Spanish and Portuguese example sentences from Tatoeba. Each
+  sentence gives its author, its translations and the lexical entries that it
+  contains.
+
+## Documentation
+
+- [docs/sources.md](docs/sources.md) describes each source and the files that
+  the treatment downloads.
+- [docs/dataset.md](docs/dataset.md) describes the files of the dataset, the
+  fields of each record and how the treatment makes each kind of data, with a
+  real example of each record. It holds every rule about the data.
 
 ## Steps to run
 
@@ -11,56 +36,54 @@ uv sync
 ```
 
 `uv sync` installs the dependencies, including the three spaCy models. The
-project needs Python 3.15 or newer. The treatment downloads the datasets from
+project needs Python 3.15 or newer. The treatment downloads the sources from
 kaikki.org, GitHub (Open Multilingual Wordnet), OPUS and tatoeba.org, so it
 needs network access and about 20 GB of free disk space, 16 GB for `dump/` and
 4 GB for `treated_data/`. On the machine it was developed on, it used up to
 about 11 GB of memory.
 
-### 2. Treat the datasets
+### 2. Run the treatment
 
 ```sh
-uv run vocabulary-data-treatment
+uv run vocabulary-dataset
 ```
 
-The command downloads every dataset, checks the downloads against the pins in
-`pinned-dump.toml`, and writes the files to `treated_data/`, with a copy of
-`ATTRIBUTION.md`. Without the downloads it takes about 50 minutes on the
-development machine, in three parts.
+The command downloads every source, checks the downloads against the pins in
+`pinned-dump.toml`, and writes the dataset to `treated_data/`, as
+[docs/dataset.md](docs/dataset.md) describes. Without the time of the
+downloads, it takes about 50 minutes on the development machine, in three
+parts.
 
-1. **Dictionary.** For each language it downloads the Kaikki dump and the OMW
-   wordnets, and writes `lexical-entries.json`, `sense-synonyms.json` and the
-   translations between Senses, as `sense-translations.json`.
+1. **Dictionary.** It downloads the Open Multilingual Wordnet release one time.
+   For each language it downloads the Kaikki dump, and writes
+   `lexical-entries.json`, `sense-synonyms.json` and the translations between
+   Senses, as `sense-translations.json`.
 2. **Frequency.** It downloads the OpenSubtitles corpus of each language, tags a
    sample of its sentences with spaCy, and writes `frequencies.json`. The
    tagged counts are cached in `dump/opensubtitles/`, so a rerun does not tag
    again.
-3. **Sentences.** It downloads the Tatoeba export and writes
-   `sentences.json` for the languages that have sentences, with the author of
-   each sentence and translation.
+3. **Sentences.** It downloads the Tatoeba export and writes `sentences.json`.
 
-Each language has its own directory, `treated_data/<tag>/`. A translation is
-written in the directory of the language that sorts first of its two, so
-`treated_data/en/` holds the English translations to Spanish and Portuguese, and
-there is no `sense-translations.json` for Portuguese.
-
-Downloads that are already in `dump/` are not downloaded again. The Tatoeba
-export is pinned by its date, not by a checksum, so a download made on another
-date can differ.
-
-### 3. Review the files
-
-The files in `treated_data/` are plain JSON and can be inspected. The
-`.gitignore` leaves them and `dump/` out of git.
+Downloads that are already in `dump/` are not downloaded again.
 
 ## Adding a language
 
-1. Add a `[<tag>]` table with `url` and `sha256` to `pinned-dump.toml`.
-2. Write a `LanguageProfile` for it, like `spanish.py`, and add it to
+1. Add a `[<tag>]` table to `pinned-dump.toml`, with the `url` and `sha256` of
+   the Kaikki dump of the language.
+2. Add an `[opensubtitles.<tag>]` table, with the `url` and `sha256` of the
+   OpenSubtitles corpus, `sample_every` and the name of the spaCy `model`.
+3. Add the spaCy model to the dependencies in `pyproject.toml`, with its URL in
+   `[tool.uv.sources]`, and run `uv sync`.
+4. Add a `[tatoeba.<tag>]` table, with the Tatoeba language `code`, the `url`
+   of its detailed sentence export and `has_sentences`.
+5. Write a `LanguageProfile` for the language, like `spanish.py`, and add it to
    `profiles.py`.
+6. Add the sources of the language, with their licenses and authors, to
+   `ATTRIBUTION.md`.
+7. Add the language to the rules in `docs/dataset.md` that name the languages.
 
-The treatment then writes `treated_data/<tag>/lexical-entries.json`, the
-synonyms of the language and its translations to the other treated languages.
+Open Multilingual Wordnet 2.0 must have a wordnet for the language, in
+`omw-<tag>/omw-<tag>.xml`.
 
 ## Tests
 
@@ -80,3 +103,9 @@ They are in `tests/test_conjunctions.py`, `tests/test_dump_relations.py`,
 `tests/test_source_details.py`, `tests/test_treat_english.py`,
 `tests/test_treat_omw.py`, `tests/test_treat_portuguese.py` and
 `tests/test_treat_spanish.py`.
+
+The examples in `docs/dataset.md` contain glosses from Wiktionary, by the
+Wiktionary contributors, which are licensed under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). They also
+contain Tatoeba sentences by lukaszpp and alexmarcelo, which are licensed under
+[CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/).

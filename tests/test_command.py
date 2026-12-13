@@ -136,7 +136,10 @@ def write_pinned_sources(served: Path, url: str, pins_path: Path) -> None:
 
 
 def test_the_command_writes_every_file_of_the_dataset_from_the_pinned_sources(
-    served_directory: tuple[Path, str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    served_directory: tuple[Path, str],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     served, url = served_directory
     pins_path = tmp_path / "pinned-dump.toml"
@@ -170,8 +173,14 @@ def test_the_command_writes_every_file_of_the_dataset_from_the_pinned_sources(
             "pt/sense-synonyms.json",
             "pt/frequencies.json",
             "pt/sentences.json",
+            "treatment-report.json",
         ]
     )
+    assert (treated_data_dir / "treatment-report.json").read_text(
+        encoding="utf-8"
+    ) == json.dumps(
+        json.loads(capsys.readouterr().out), ensure_ascii=False, indent=2
+    ) + "\n"
     for path in treated_data_dir.glob("*/*.json"):
         records = json.loads(path.read_text(encoding="utf-8"))
         assert records, path
