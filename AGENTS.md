@@ -15,6 +15,7 @@
 | `llms.txt` | The index of the documentation for AI tools |
 | `dump/` | The downloaded datasets, out of git |
 | `treated_data/` | The treated files, out of git |
+| `release/` | The release archives, one zip file of the treated files for each language, out of git |
 
 | Module | Contents |
 | --- | --- |
@@ -31,6 +32,7 @@
 | `similarity.py` | The similarity of two glosses |
 | `schemas.py` | The types of the treated data |
 | `treated_files.py` | The reading and writing of the treated files |
+| `release_archives.py` | The `vocabulary-dataset-release-archives` command, which writes the release archives |
 
 Before you design or change behavior, read [README.md](README.md),
 [docs/dataset.md](docs/dataset.md) and [ATTRIBUTION.md](ATTRIBUTION.md).

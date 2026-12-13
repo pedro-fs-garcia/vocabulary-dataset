@@ -7,4 +7,5 @@ treated_data/*.json
 .pytest_cache/
 .ruff_cache/
 dump/
+release/
 SOURCE-DATA-ISSUES.md

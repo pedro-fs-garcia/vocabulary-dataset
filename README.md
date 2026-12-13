@@ -66,6 +66,18 @@ parts.
 
 Downloads that are already in `dump/` are not downloaded again.
 
+### 3. Write the release archives
+
+```sh
+uv run vocabulary-dataset-release-archives
+```
+
+The command writes one release archive for each language to `release/`, such
+as `release/vocabulary-dataset-0.1.0-en.zip`. The version in the name comes
+from `pyproject.toml`. Each release archive is a zip file. It holds the folder
+of its language from `treated_data/`, `ATTRIBUTION.md` and
+`treatment-report.json`.
+
 ## Adding a language
 
 1. Add a `[<tag>]` table to `pinned-dump.toml`, with the `url` and `sha256` of

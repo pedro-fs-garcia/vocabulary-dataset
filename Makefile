@@ -1,4 +1,4 @@
-.PHONY: check install lint format test treat
+.PHONY: check install lint format test treat release-archives
 
 check: lint test
 
@@ -16,3 +16,6 @@ test:
 
 treat:
 	uv run vocabulary-dataset
+
+release-archives:
+	uv run vocabulary-dataset-release-archives
