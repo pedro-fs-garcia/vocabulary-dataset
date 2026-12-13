@@ -3,9 +3,11 @@ from __future__ import annotations
 import heapq
 import itertools
 import json
+import re
 import tempfile
 import xml.etree.ElementTree as ET
 from collections.abc import Iterator
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +31,8 @@ from vocabulary_dataset.treated_files import (
 
 MIN_GLOSS_SIMILARITY = 0.2
 RELATION_NAMES = tuple(Relations.model_fields)
+# A year from 1000 to 2099 at the start of a usage example, which starts a citation.
+YEAR_AT_START_OF_EXAMPLE = re.compile(r"\s*(1[0-9]|20)\d\d\b")
 
 
 class TreatmentError(ValueError):
@@ -186,23 +190,90 @@ def _entry_relations(rows: list[dict[str, Any]]) -> Relations:
     )
 
 
+@dataclass(frozen=True)
+class Transcription:
+    text: str
+    is_x_sampa: bool
+    variety_tags: tuple[str, ...]
+    regions: tuple[str, ...]
+
+
+def _transcriptions(
+    profile: LanguageProfile, rows: list[dict[str, Any]]
+) -> list[Transcription]:
+    transcriptions: dict[Transcription, None] = {}
+    for row in rows:
+        for sound in row.get("sounds") or []:
+            text = sound.get("ipa") if isinstance(sound, dict) else None
+            if not isinstance(text, str) or not text.strip():
+                continue
+            tags = sound.get("tags") or []
+            raw_tags = sound.get("raw_tags") or []
+            regions = sorted(
+                {
+                    region
+                    for tag in [*tags, *raw_tags]
+                    for region in profile.regions_by_pronunciation_tag.get(
+                        tag.lower(), ()
+                    )
+                }
+            )
+            variety_tags = sorted(
+                {
+                    *parse_variety_tags(profile, tags),
+                    *(profile.variety_tag_by_region[region] for region in regions),
+                }
+            )
+            transcriptions.setdefault(
+                Transcription(
+                    text=text.strip(),
+                    is_x_sampa="X-SAMPA" in tags or "SAMPA" in raw_tags,
+                    variety_tags=tuple(variety_tags),
+                    regions=tuple(regions),
+                ),
+                None,
+            )
+    return list(transcriptions)
+
+
 def _pronunciations(
     profile: LanguageProfile, rows: list[dict[str, Any]]
 ) -> list[Pronunciation]:
-    pronunciations: dict[tuple[str, tuple[str, ...]], Pronunciation] = {}
-    for row in rows:
-        for sound in row.get("sounds") or []:
-            ipa = sound.get("ipa") if isinstance(sound, dict) else None
-            if not isinstance(ipa, str) or not ipa.strip():
-                continue
-            if "SAMPA" in (sound.get("raw_tags") or []):
-                continue
-            variety_tags = parse_variety_tags(profile, sound.get("tags") or [])
-            pronunciations.setdefault(
-                (ipa.strip(), tuple(variety_tags)),
-                Pronunciation(ipa=ipa.strip(), variety_tags=variety_tags),
+    transcriptions = _transcriptions(profile, rows)
+    transcriptions_by_variety_tags_and_regions: dict[
+        tuple[tuple[str, ...], tuple[str, ...]], list[Transcription]
+    ] = {}
+    for transcription in transcriptions:
+        transcriptions_by_variety_tags_and_regions.setdefault(
+            (transcription.variety_tags, transcription.regions), []
+        ).append(transcription)
+    pronunciations: list[Pronunciation] = []
+    for transcription in transcriptions:
+        same_variety_transcriptions = transcriptions_by_variety_tags_and_regions[
+            (transcription.variety_tags, transcription.regions)
+        ]
+        x_sampa_transcriptions = [
+            other for other in same_variety_transcriptions if other.is_x_sampa
+        ]
+        is_pair = (
+            len(same_variety_transcriptions) == 2 and len(x_sampa_transcriptions) == 1
+        )
+        if transcription.is_x_sampa and is_pair:
+            continue
+        if transcription.is_x_sampa:
+            ipa, x_sampa = None, transcription.text
+        else:
+            ipa = transcription.text
+            x_sampa = x_sampa_transcriptions[0].text if is_pair else None
+        pronunciations.append(
+            Pronunciation(
+                ipa=ipa,
+                x_sampa=x_sampa,
+                variety_tags=list(transcription.variety_tags),
+                regions=list(transcription.regions),
             )
-    return list(pronunciations.values())
+        )
+    return pronunciations
 
 
 def _syllables(rows: list[dict[str, Any]]) -> list[list[str]]:
@@ -279,12 +350,27 @@ def _slim_sounds(sounds: Any) -> list[dict[str, Any]]:
 
 
 def _is_quotation(example: Any) -> bool:
-    return isinstance(example, dict) and (
-        bool(example.get("ref")) or example.get("type") == "quotation"
+    text = example.get("text") if isinstance(example, dict) else example
+    return (
+        isinstance(text, str) and YEAR_AT_START_OF_EXAMPLE.match(text) is not None
+    ) or (
+        isinstance(example, dict)
+        and (bool(example.get("ref")) or example.get("type") == "quotation")
     )
 
 
-def _slim_row(row: dict[str, Any]) -> dict[str, Any]:
+def _examples_without_quotations(profile: LanguageProfile, examples: Any) -> list[Any]:
+    examples_without_quotations: list[Any] = []
+    for example in examples or []:
+        if _is_quotation(example):
+            if profile.examples_after_quotation_are_quotations:
+                break
+            continue
+        examples_without_quotations.append(example)
+    return examples_without_quotations
+
+
+def _slim_row(profile: LanguageProfile, row: dict[str, Any]) -> dict[str, Any]:
     slim: dict[str, Any] = {
         key: row[key]
         for key in (
@@ -310,12 +396,7 @@ def _slim_row(row: dict[str, Any]) -> dict[str, Any]:
                 if key in sense
             },
             "examples": _names(
-                [
-                    example
-                    for example in sense.get("examples") or []
-                    if not _is_quotation(example)
-                ],
-                "text",
+                _examples_without_quotations(profile, sense.get("examples")), "text"
             ),
             "topics": _names(sense.get("topics"), "name"),
             "categories": _names(sense.get("categories"), "name"),
@@ -371,7 +452,7 @@ def _sorted_chunks(
                 )
             else:
                 key = (lemma.strip(), part_of_speech)
-                kind, payload = "row", _slim_row(row)
+                kind, payload = "row", _slim_row(profile, row)
             text = json.dumps([*key, number, kind, payload], ensure_ascii=False) + "\n"
             chunk.append((*key, number, text))
             chunk_characters += len(text)

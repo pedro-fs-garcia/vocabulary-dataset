@@ -65,8 +65,9 @@ number of words counted in the subtitle sample.
 
 Each file in a language directory is a JSON array of records. Each record is
 an object with one key, which names the kind of record, such as
-`lexical_entry`. The types in `src/vocabulary_dataset/schemas.py` define each
-record.
+`lexical_entry`. The types in
+[`src/vocabulary_dataset/schemas.py`](https://github.com/pedro-fs-garcia/vocabulary-dataset/blob/main/src/vocabulary_dataset/schemas.py)
+of the code repository define each record.
 
 Every field is always present. A field with no value has an empty list, an
 empty object or `null`.
@@ -98,7 +99,7 @@ The other files refer to lexical entries and Senses by these values.
 | `part_of_speech` | The part of speech, as a Universal Dependencies tag, such as `NOUN` |
 | `forms` | The Forms. Each Form has its `text`, its Universal Dependencies `features` and its `variety_tags`. |
 | `senses` | The Senses, with the fields in the next table |
-| `pronunciations` | The pronunciations. Each pronunciation has its `ipa` transcription and its `variety_tags`. |
+| `pronunciations` | The pronunciations. Each pronunciation has its `ipa` transcription, its `x_sampa` transcription, its `variety_tags` and its `regions`. |
 | `syllables` | The syllable divisions of the lemma. Each division is a list of syllables. |
 | `relations` | The words that Wiktionary relates to the lexical entry as a whole |
 
@@ -132,7 +133,7 @@ fields, such as the etymology and the audio files.
 | `tags` | The gender of a noun, and the rows that are only an inflected form |
 | `forms` | The inflected Forms |
 | `senses` | The Senses, with their `glosses`, `tags`, `form_of`, `sense_index`, `examples`, `topics`, `categories` and relations |
-| `sounds` | The IPA pronunciations and their varieties |
+| `sounds` | The IPA and X-SAMPA transcriptions, with their varieties and regions |
 | `hyphenations` | The syllables |
 | `synonyms`, `antonyms`, `hypernyms`, `hyponyms`, `meronyms`, `derived`, `compounds`, `related`, `idioms`, `proverbs` | The relations of the lexical entry and of its Senses, and the Sense synonyms |
 | `translations` | The Sense translations |
@@ -145,8 +146,8 @@ fields, such as the etymology and the audio files.
    of speech. For example, the rows of two etymologies of one word make one
    lexical entry.
 4. It takes the last gloss of each Wiktionary sense as the `source_gloss`. It
-   leaves out a sense that only refers to another word, such as "plural of" or
-   "alternative form of". It also leaves out a sense with no gloss, and a
+   leaves out a sense that the Kaikki dump tags as `form-of` or `alt-of`, or
+   that has a `form_of` field. It also leaves out a sense with no gloss, and a
    sense whose gloss is already in the lexical entry. In Portuguese, it leaves
    out a sense whose gloss starts with "forma alternativa", "grafia
    alternativa" or "ortografia antiga".
@@ -183,14 +184,39 @@ Wiktionary tag `vos-form`, `archaic` or `compound`, and a Form whose tags have
 no Universal Dependencies features. All other parts of speech have only the
 lemma as their Form.
 
-The pronunciations are the IPA transcriptions of Wiktionary. The treatment
-leaves out SAMPA transcriptions and audio files. The syllables are the
-Wiktionary hyphenations.
+The pronunciations are the IPA and X-SAMPA transcriptions of Wiktionary. The
+treatment leaves out audio files. A transcription is X-SAMPA when its `tags`
+contain `X-SAMPA` or its `raw_tags` contain `SAMPA`. All other transcriptions
+are IPA.
+
+In Portuguese, the `regions` of a pronunciation are the regions that its
+`tags` and `raw_tags` name, from the next table. A tag that names several
+regions, such as "Caipira, Carioca e Paulistana", gives each of them, and a
+tag in a different case gives the same regions. The tags "Sul", "Outros
+lugares" and "Outros", and the tags of no region in the table, give no region.
+Each region also gives its variety tag to the pronunciation. In Spanish and
+English, `regions` is always empty.
+
+| Variety tag | Regions |
+| --- | --- |
+| `pt-BR` | Amapá, Belém, Caipira, Carioca, Curitibana, Fluminense, Gaúcha, Northeast-Brazil, Paranaense, Paraná, Paulista, Paulistana, Paulistano, Pernambuco, Região Sul, Rio Grande do Sul, Rio de Janeiro, Southern-Brazil, Sulista, São Paulo |
+| `pt-PT` | Centro, Insular, Madeira, Norte, Trás-os-Montes |
+
+An X-SAMPA transcription goes into the `x_sampa` of the IPA transcription with
+the same variety tags and regions, when the lexical entry has exactly one IPA
+and one X-SAMPA transcription with these variety tags and regions. Otherwise
+the X-SAMPA transcription is a pronunciation of its own, with `ipa` as `null`.
+A pronunciation with no X-SAMPA transcription has `x_sampa` as `null`.
+
+The syllables are the Wiktionary hyphenations.
 
 A Wiktionary relation that names a sense number goes to that Sense. A relation
 with no sense number goes to the lexical entry. The usage examples leave out
 quotations of published works, because the license of Wiktionary does not
-cover them.
+cover them. A usage example is a quotation when it has a `ref`, when its `type`
+is `quotation` or when its text starts with a year from 1000 to 2099. In
+Spanish and Portuguese, every usage example after the first quotation of a
+Wiktionary sense is also a quotation.
 
 ### Example
 
@@ -273,10 +299,10 @@ relations in Wiktionary.
       }
     ],
     "pronunciations": [
-      {"ipa": "[biˈʝet̪e]", "variety_tags": ["es-CO"]},
-      {"ipa": "[biˈʎet̪e]", "variety_tags": []},
-      {"ipa": "[biˈʃet̪e]", "variety_tags": []},
-      {"ipa": "[biˈʒet̪e]", "variety_tags": []}
+      {"ipa": "[biˈʝet̪e]", "x_sampa": null, "variety_tags": ["es-CO"], "regions": []},
+      {"ipa": "[biˈʎet̪e]", "x_sampa": null, "variety_tags": [], "regions": []},
+      {"ipa": "[biˈʃet̪e]", "x_sampa": null, "variety_tags": [], "regions": []},
+      {"ipa": "[biˈʒet̪e]", "x_sampa": null, "variety_tags": [], "regions": []}
     ],
     "syllables": [["bi", "lle", "te"]],
     "relations": {
@@ -492,17 +518,19 @@ last character, so `text[start:end]` is `form`.
 ### How the treatment makes them
 
 1. It reads the Tatoeba sentences of each language whose `[tatoeba.<tag>]`
-   table in `pinned-dump.toml` has `has_sentences = true`. These are Spanish
-   and Portuguese. It reads the ID, the text and the username of the author of
-   each sentence.
+   table in
+   [`pinned-dump.toml`](https://github.com/pedro-fs-garcia/vocabulary-dataset/blob/main/pinned-dump.toml)
+   has `has_sentences = true`. These are Spanish and Portuguese. It reads the
+   ID, the text and the username of the author of each sentence.
 2. It tags each sentence with the spaCy model of the language. It finds the
    lexical entries in the sentence with steps 2 to 4 of the frequencies.
 3. It leaves out a sentence that contains no lexical entry.
 4. The translations are the sentences that the Tatoeba file `links.csv` links
    directly to the sentence. They are in the other languages that have a
-   `[tatoeba.<tag>]` table in `pinned-dump.toml`, which are Spanish, Portuguese
-   and English. A language with no such table has no sentences and no
-   translations.
+   `[tatoeba.<tag>]` table in
+   [`pinned-dump.toml`](https://github.com/pedro-fs-garcia/vocabulary-dataset/blob/main/pinned-dump.toml),
+   which are Spanish, Portuguese and English. A language with no such table has
+   no sentences and no translations.
 
 ### Example
 

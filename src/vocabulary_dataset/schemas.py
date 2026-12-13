@@ -84,8 +84,10 @@ class Relations(BaseModel):
 class Pronunciation(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    ipa: str
+    ipa: str | None
+    x_sampa: str | None
     variety_tags: list[str]
+    regions: list[str]
 
 
 class Sense(BaseModel):

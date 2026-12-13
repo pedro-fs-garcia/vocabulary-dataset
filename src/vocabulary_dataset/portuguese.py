@@ -129,6 +129,49 @@ def inflection_tags_of_row(row: dict[str, Any]) -> tuple[str, set[str]] | None:
     return None
 
 
+VARIETY_TAG_BY_REGION: dict[str, str] = {
+    "Amapá": "pt-BR",
+    "Belém": "pt-BR",
+    "Caipira": "pt-BR",
+    "Carioca": "pt-BR",
+    "Curitibana": "pt-BR",
+    "Fluminense": "pt-BR",
+    "Gaúcha": "pt-BR",
+    "Northeast-Brazil": "pt-BR",
+    "Paranaense": "pt-BR",
+    "Paraná": "pt-BR",
+    "Paulista": "pt-BR",
+    "Paulistana": "pt-BR",
+    "Paulistano": "pt-BR",
+    "Pernambuco": "pt-BR",
+    "Região Sul": "pt-BR",
+    "Rio Grande do Sul": "pt-BR",
+    "Rio de Janeiro": "pt-BR",
+    "Southern-Brazil": "pt-BR",
+    "Sulista": "pt-BR",
+    "São Paulo": "pt-BR",
+    "Centro": "pt-PT",
+    "Insular": "pt-PT",
+    "Madeira": "pt-PT",
+    "Norte": "pt-PT",
+    "Trás-os-Montes": "pt-PT",
+}
+
+REGIONS_BY_PRONUNCIATION_TAG: dict[str, tuple[str, ...]] = {
+    **{region.lower(): (region,) for region in VARIETY_TAG_BY_REGION},
+    "brasileira: paulistana e caipira": ("Caipira", "Paulistana"),
+    "caipira e paulistana": ("Caipira", "Paulistana"),
+    "caipira, carioca e paulistana": ("Caipira", "Carioca", "Paulistana"),
+    "centro e sul": ("Centro",),
+    "curitibana e gaúcha": ("Curitibana", "Gaúcha"),
+    "norte e insular": ("Insular", "Norte"),
+    "paranaense e gaúcha": ("Gaúcha", "Paranaense"),
+    "paulista e caipira": ("Caipira", "Paulista"),
+    "paulistana e caipira": ("Caipira", "Paulistana"),
+    "paulistana, caipira e carioca": ("Caipira", "Carioca", "Paulistana"),
+    "paulistano e sulista": ("Paulistano", "Sulista"),
+}
+
 SKIPPED_GLOSS_PREFIXES = (
     "forma alternativa",
     "grafia alternativa",
@@ -143,4 +186,7 @@ PORTUGUESE = LanguageProfile(
     presentation_text=presentation_text,
     inflection_tags_of_row=inflection_tags_of_row,
     skipped_gloss_prefixes=SKIPPED_GLOSS_PREFIXES,
+    examples_after_quotation_are_quotations=True,
+    regions_by_pronunciation_tag=REGIONS_BY_PRONUNCIATION_TAG,
+    variety_tag_by_region=VARIETY_TAG_BY_REGION,
 )

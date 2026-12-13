@@ -20,3 +20,9 @@ class LanguageProfile:
         field(default=no_inflection)
     )
     skipped_gloss_prefixes: tuple[str, ...] = ()
+    examples_after_quotation_are_quotations: bool = False
+    # The keys are the Kaikki tags of a pronunciation in lower case.
+    regions_by_pronunciation_tag: dict[str, tuple[str, ...]] = field(
+        default_factory=dict
+    )
+    variety_tag_by_region: dict[str, str] = field(default_factory=dict)

@@ -13,10 +13,11 @@ citation of each source.
 | OpenSubtitles v2018 | One corpus for each language |
 | Tatoeba | One sentence export for each language, and `links.tar.bz2` |
 
-`pinned-dump.toml` gives the URL of each download. It also gives a SHA-256
+[`pinned-dump.toml`](https://github.com/pedro-fs-garcia/vocabulary-dataset/blob/main/pinned-dump.toml)
+in the code repository gives the URL of each download. It also gives a SHA-256
 checksum for each Kaikki dump, each OpenSubtitles corpus and the Open
 Multilingual Wordnet release, and the export date of Tatoeba. The treatment
-keeps the downloads in `dump/`.
+keeps the downloads in the `dump/` directory of the code repository.
 
 ## Wiktionary
 
@@ -81,9 +82,10 @@ Each line of a sentence file has the sentence ID, the language, the text, the
 username of the author, the date of creation and the date of change. A username
 of `\N` means that Tatoeba gives no author.
 
-Tatoeba publishes only its latest export. `pinned-dump.toml` gives the date of
-the export that the treatment used, but a download on another date can give
-different sentences.
+Tatoeba publishes only its latest export.
+[`pinned-dump.toml`](https://github.com/pedro-fs-garcia/vocabulary-dataset/blob/main/pinned-dump.toml)
+gives the date of the export that the treatment used, but a download on another
+date can give different sentences.
 
 ## Tagging tools
 

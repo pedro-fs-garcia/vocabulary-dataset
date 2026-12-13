@@ -182,4 +182,5 @@ SPANISH = LanguageProfile(
     variety_tag_by_country_tag=KAIKKI_COUNTRY_TAG_TO_VARIETY_TAG,
     verb_form_features=_parse_verb_form_features,
     presentation_text=presentation_text,
+    examples_after_quotation_are_quotations=True,
 )
