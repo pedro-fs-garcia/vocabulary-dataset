@@ -2,6 +2,7 @@ import gc
 import json
 import os
 import shutil
+import sys
 from pathlib import Path
 
 from vocabulary_dataset import download
@@ -51,6 +52,7 @@ def write_frequencies(report: dict[str, dict[str, int]]) -> None:
     gc.collect()
     processes = max(1, (os.cpu_count() or 1) - 2)
     for tag in PROFILES:
+        print(f"{tag} frequencies", file=sys.stderr)
         corpus_directory = DUMP_PATH / "opensubtitles" / tag
         frequencies, words_counted = treat_frequencies(
             tag,
@@ -68,6 +70,7 @@ def write_frequencies(report: dict[str, dict[str, int]]) -> None:
 
 
 def write_sentences(report: dict[str, dict[str, int]]) -> None:
+    print("Tatoeba export", file=sys.stderr)
     pinned = load_pinned_tatoeba()
     directory = DUMP_PATH / "tatoeba" / pinned.exported
     links_path = download.compressed_source(pinned.links_url, directory)
@@ -88,6 +91,7 @@ def write_sentences(report: dict[str, dict[str, int]]) -> None:
     for tag, language in pinned.languages.items():
         if not language.has_sentences:
             continue
+        print(f"{tag} sentences", file=sys.stderr)
         linked = read_tatoeba_translations(
             links_path,
             set(sentences_by_id_by_language_tag[tag]),
@@ -126,6 +130,7 @@ def write_sentences(report: dict[str, dict[str, int]]) -> None:
 
 def main() -> None:
     write_documentation(TREATED_DATA_DIR)
+    print("Open Multilingual Wordnet archive", file=sys.stderr)
     download.verified_omw_source(DUMP_PATH / "omw")
     omw_dir = DUMP_PATH / "omw" / "omw-2.0"
     report: dict[str, dict[str, int]] = {}
@@ -133,6 +138,7 @@ def main() -> None:
     dump_paths: dict[str, Path] = {}
 
     for tag, profile in PROFILES.items():
+        print(f"{tag} lexical entries", file=sys.stderr)
         dump_path = download.verified_kaikki_dump(tag, DUMP_PATH / "kaikki" / tag)
         lexical_entries_path = treated_path(TREATED_DATA_DIR, tag, "lexical-entries")
         dump_paths[tag] = dump_path
@@ -140,6 +146,7 @@ def main() -> None:
         lexical_entries = list(read_lexical_entry_glosses(lexical_entries_path))
         lexical_entries_by_language[tag] = lexical_entries
 
+        print(f"{tag} sense synonyms", file=sys.stderr)
         omw_synonyms = treat_omw_synonyms(
             omw_dir / f"omw-{tag}" / f"omw-{tag}.xml", lexical_entries
         )
@@ -157,6 +164,7 @@ def main() -> None:
         report[tag]["sense_synonyms"] = len(synonyms)
         report[tag]["sense_synonyms_from_dumps"] = len(dump_synonyms)
 
+    print("sense translations in the Kaikki dumps", file=sys.stderr)
     claims = [
         claim
         for tag, profile in PROFILES.items()
@@ -170,6 +178,7 @@ def main() -> None:
         target_tags = sorted(other for other in PROFILES if other > tag)
         if not target_tags:
             continue
+        print(f"{tag} sense translations", file=sys.stderr)
         translations = treat_omw_translations(
             omw_dir / f"omw-{tag}" / f"omw-{tag}.xml",
             [omw_dir / f"omw-{other}" / f"omw-{other}.xml" for other in target_tags],

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import gzip
 import hashlib
+import http.server
 import io
 import json
 import tarfile
@@ -178,3 +179,43 @@ def test_the_command_writes_every_file_of_the_dataset_from_the_pinned_sources(
             assert list(record) == [RECORD_KEY_BY_FILE_NAME[path.name]]
             record_type = RECORD_TYPE_BY_KEY[RECORD_KEY_BY_FILE_NAME[path.name]]
             assert record_type.model_validate(record).model_dump() == record
+
+
+def test_the_command_prints_a_line_to_stderr_when_each_step_starts(
+    served_directory: tuple[Path, str],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    served, url = served_directory
+    pins_path = tmp_path / "pinned-dump.toml"
+    write_pinned_sources(served, url, pins_path)
+    monkeypatch.setattr(pinned_dump, "PINNED_DUMP_PATH", pins_path)
+    monkeypatch.setattr(vocabulary_dataset, "DUMP_PATH", tmp_path / "dump")
+    monkeypatch.setattr(vocabulary_dataset, "TREATED_DATA_DIR", tmp_path / "treated")
+    monkeypatch.setattr(
+        http.server.SimpleHTTPRequestHandler, "log_message", lambda *args: None
+    )
+
+    vocabulary_dataset.main()
+
+    output = capsys.readouterr()
+    assert output.err.splitlines() == [
+        "Open Multilingual Wordnet archive",
+        "en lexical entries",
+        "en sense synonyms",
+        "es lexical entries",
+        "es sense synonyms",
+        "pt lexical entries",
+        "pt sense synonyms",
+        "sense translations in the Kaikki dumps",
+        "en sense translations",
+        "es sense translations",
+        "en frequencies",
+        "es frequencies",
+        "pt frequencies",
+        "Tatoeba export",
+        "es sentences",
+        "pt sentences",
+    ]
+    json.loads(output.out)
