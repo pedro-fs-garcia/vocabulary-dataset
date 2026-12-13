@@ -239,40 +239,37 @@ def _transcriptions(
 def _pronunciations(
     profile: LanguageProfile, rows: list[dict[str, Any]]
 ) -> list[Pronunciation]:
-    transcriptions = _transcriptions(profile, rows)
-    transcriptions_by_variety_tags_and_regions: dict[
-        tuple[tuple[str, ...], tuple[str, ...]], list[Transcription]
-    ] = {}
-    for transcription in transcriptions:
-        transcriptions_by_variety_tags_and_regions.setdefault(
-            (transcription.variety_tags, transcription.regions), []
-        ).append(transcription)
     pronunciations: list[Pronunciation] = []
-    for transcription in transcriptions:
-        same_variety_transcriptions = transcriptions_by_variety_tags_and_regions[
-            (transcription.variety_tags, transcription.regions)
-        ]
-        x_sampa_transcriptions = [
-            other for other in same_variety_transcriptions if other.is_x_sampa
-        ]
-        is_pair = (
-            len(same_variety_transcriptions) == 2 and len(x_sampa_transcriptions) == 1
-        )
-        if transcription.is_x_sampa and is_pair:
-            continue
-        if transcription.is_x_sampa:
-            ipa, x_sampa = None, transcription.text
-        else:
-            ipa = transcription.text
-            x_sampa = x_sampa_transcriptions[0].text if is_pair else None
-        pronunciations.append(
-            Pronunciation(
-                ipa=ipa,
-                x_sampa=x_sampa,
-                variety_tags=list(transcription.variety_tags),
-                regions=list(transcription.regions),
+    unpaired_ipa_transcription: Transcription | None = None
+    for transcription in _transcriptions(profile, rows):
+        if not transcription.is_x_sampa:
+            pronunciations.append(
+                Pronunciation(
+                    ipa=transcription.text,
+                    x_sampa=None,
+                    variety_tags=list(transcription.variety_tags),
+                    regions=list(transcription.regions),
+                )
             )
-        )
+            unpaired_ipa_transcription = transcription
+            continue
+        if unpaired_ipa_transcription is not None and (
+            unpaired_ipa_transcription.variety_tags,
+            unpaired_ipa_transcription.regions,
+        ) == (transcription.variety_tags, transcription.regions):
+            pronunciations[-1] = pronunciations[-1].model_copy(
+                update={"x_sampa": transcription.text}
+            )
+        else:
+            pronunciations.append(
+                Pronunciation(
+                    ipa=None,
+                    x_sampa=transcription.text,
+                    variety_tags=list(transcription.variety_tags),
+                    regions=list(transcription.regions),
+                )
+            )
+        unpaired_ipa_transcription = None
     return pronunciations
 
 
@@ -349,20 +346,28 @@ def _slim_sounds(sounds: Any) -> list[dict[str, Any]]:
     ]
 
 
-def _is_quotation(example: Any) -> bool:
+def _is_quotation(profile: LanguageProfile, example: Any) -> bool:
     text = example.get("text") if isinstance(example, dict) else example
+    example_type = example.get("type") if isinstance(example, dict) else None
     return (
-        isinstance(text, str) and YEAR_AT_START_OF_EXAMPLE.match(text) is not None
-    ) or (
-        isinstance(example, dict)
-        and (bool(example.get("ref")) or example.get("type") == "quotation")
+        (isinstance(example, dict) and bool(example.get("ref")))
+        or example_type == "quotation"
+        or (
+            profile.examples_without_example_type_are_quotations
+            and example_type != "example"
+        )
+        or (
+            profile.examples_that_start_with_a_year_are_quotations
+            and isinstance(text, str)
+            and YEAR_AT_START_OF_EXAMPLE.match(text) is not None
+        )
     )
 
 
 def _examples_without_quotations(profile: LanguageProfile, examples: Any) -> list[Any]:
     examples_without_quotations: list[Any] = []
     for example in examples or []:
-        if _is_quotation(example):
+        if _is_quotation(profile, example):
             if profile.examples_after_quotation_are_quotations:
                 break
             continue

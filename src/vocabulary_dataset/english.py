@@ -33,9 +33,7 @@ KAIKKI_VARIETY_TAG_BY_TAG: dict[str, str] = {
 def part_of_speech_of_row(row: dict[str, Any]) -> PartOfSpeech | None:
     pos = row.get("pos")
     if pos == "conj":
-        return conjunction_part_of_speech(
-            row, ("coordinating conjunction",), ("subordinating conjunction",)
-        )
+        return conjunction_part_of_speech(row)
     return KAIKKI_PART_OF_SPEECH_TO_UD.get(pos) if isinstance(pos, str) else None
 
 
@@ -73,4 +71,5 @@ ENGLISH = LanguageProfile(
     variety_tag_by_country_tag=KAIKKI_VARIETY_TAG_BY_TAG,
     verb_form_features=verb_form_features,
     presentation_text=presentation_text,
+    examples_without_example_type_are_quotations=True,
 )

@@ -1,8 +1,14 @@
 # Attribution of the treated data
 
+The treated data is the vocabulary dataset, a lexical resource for Spanish,
+Portuguese and English. It contains lexical entries with their Forms, Senses,
+pronunciations and syllables. It also contains pairs of synonym Senses, pairs
+of translated Senses, the frequency of each lexical entry in subtitles, and
+example sentences.
+
 This file applies to the treated data, the JSON files that the treatment writes
-into `treated_data/`. The treatment puts a copy of this file in that directory.
-The code that does the treatment has its own license, the MIT License.
+into `treated_data/`. The code that does the treatment has its own license, the
+MIT License.
 
 ## License
 
@@ -13,18 +19,10 @@ their authors.
 
 ## Changes to the source data
 
-The treated data is not a copy of the sources. The treatment selects entries
-and senses, maps parts of speech to Universal Dependencies tags and grammatical
-tags to features, pairs synonym Senses and translated Senses, counts frequency
-in tagged text, and finds the lexical entries in each sentence.
-
-| File | Made from |
-| --- | --- |
-| `<language>/lexical-entries.json` | Wiktionary |
-| `<language>/sense-synonyms.json` | Wiktionary and Open Multilingual Wordnet |
-| `<language>/sense-translations.json` | Wiktionary, Open Multilingual Wordnet and the Collaborative Interlingual Index |
-| `<language>/frequencies.json` | OpenSubtitles |
-| `<language>/sentences.json` | Tatoeba |
+The treated data is not a copy of the sources. The treatment selects, changes
+and links their data. [docs/dataset.md](docs/dataset.md) gives the sources of
+each file and describes every change. The treated data and the repository of
+the code both contain it.
 
 ## Wiktionary
 
@@ -40,9 +38,6 @@ Wiktionary text is licensed under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) and the GNU
 Free Documentation License. The treated data uses CC BY-SA 4.0.
 
-Some Wiktionary usage examples quote published works, which Wiktionary's
-license does not cover. The treated data leaves these quotations out.
-
 The treatment reads Wiktionary through the Wiktextract extractions that
 [kaikki.org](https://kaikki.org) publishes.
 
@@ -54,8 +49,7 @@ The treatment reads Wiktionary through the Wiktextract extractions that
 
 The treatment uses the synsets of the Spanish, Portuguese and English wordnets
 of [Open Multilingual Wordnet 2.0](https://github.com/omwn/omw-data/releases/tag/v2.0)
-to pair synonym Senses and translated Senses. The treated data contains these
-pairs and no synset.
+to pair synonym Senses and translated Senses.
 
 > Francis Bond and Ryan Foster. 2013. Linking and extending an open
 > multilingual wordnet. In *Proceedings of the 51st Annual Meeting of the
@@ -71,8 +65,7 @@ pairs and no synset.
 To pair translated Senses, the treatment matches the synsets of two wordnets
 through the [Collaborative Interlingual Index](https://github.com/globalwordnet/cili)
 (CILI), by Francis Bond. CILI is licensed under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The treated data
-contains no CILI identifier.
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 > Francis Bond, Piek Vossen, John McCrae and Christiane Fellbaum. 2016. CILI:
 > the Collaborative Interlingual Index. In *Proceedings of the 8th Global
@@ -82,8 +75,9 @@ contains no CILI identifier.
 
 The frequencies are counted in a sample of the OpenSubtitles v2018 corpus of
 [OPUS](https://opus.nlpl.eu), which comes from
-[opensubtitles.org](http://www.opensubtitles.org/). The treated data contains
-the counts and no subtitle text.
+[opensubtitles.org](http://www.opensubtitles.org/). OPUS states no license
+for this corpus. It asks its users for a link to opensubtitles.org and for this
+citation.
 
 > Pierre Lison and Jörg Tiedemann. 2016. OpenSubtitles2016: Extracting Large
 > Parallel Corpora from Movie and TV Subtitles. In *Proceedings of the 10th
@@ -94,9 +88,9 @@ the counts and no subtitle text.
 The sentences and their translations come from [Tatoeba](https://tatoeba.org),
 by the Tatoeba contributors. Tatoeba sentences are licensed under
 [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/). The `author`
-of a sentence or of a translation is the Tatoeba username of its author. It is
-null when Tatoeba records no author. The `origin.id` of a sentence is its
-Tatoeba ID, and its page is `https://tatoeba.org/sentences/show/<ID>`.
+of a sentence or of a translation is the Tatoeba username of its author. The
+`origin.id` of a sentence is its Tatoeba ID, and its page is
+`https://tatoeba.org/sentences/show/<ID>`.
 
 ## WordNet 3.0 license
 

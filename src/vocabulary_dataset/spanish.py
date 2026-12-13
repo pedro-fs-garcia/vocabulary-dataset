@@ -39,22 +39,6 @@ SUBORDINATING_CONJUNCTION_TITLES = (
     "final",
 )
 
-COORDINATING_CONJUNCTION_PHRASES = tuple(
-    f"conjunción {kind}"
-    for kind in (
-        "copulativa",
-        "adversativa",
-        "disyuntiva",
-        "distributiva",
-        "coordinante",
-    )
-)
-SUBORDINATING_CONJUNCTION_PHRASES = (
-    "conjunción subordinante",
-    "oración subordinada",
-    "oraciones subordinadas",
-)
-
 KAIKKI_COUNTRY_TAG_TO_VARIETY_TAG: dict[str, str] = {
     "America": "es-419",
     "Argentina": "es-AR",
@@ -96,9 +80,7 @@ def part_of_speech_of_row(row: dict[str, Any]) -> PartOfSpeech | None:
             return "CCONJ"
         if any(word in title for word in SUBORDINATING_CONJUNCTION_TITLES):
             return "SCONJ"
-        return conjunction_part_of_speech(
-            row, COORDINATING_CONJUNCTION_PHRASES, SUBORDINATING_CONJUNCTION_PHRASES
-        )
+        return conjunction_part_of_speech(row)
     return KAIKKI_PART_OF_SPEECH_TO_UD.get(pos) if isinstance(pos, str) else None
 
 

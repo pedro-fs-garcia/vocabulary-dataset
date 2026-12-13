@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this software or the dataset that it makes, cite it as below."
+type: software
+title: "Vocabulary dataset for Spanish, Portuguese and English"
+abstract: >-
+  Python code that builds the vocabulary dataset, a lexical resource for
+  Spanish, Portuguese and English in JSON. It links data from Wiktionary, Open
+  Multilingual Wordnet, OpenSubtitles and Tatoeba to one set of lexical entries
+  and Senses.
+authors:
+  - given-names: Pedro
+    family-names: Garcia
+version: 0.1.0
+license: MIT
+keywords:
+  - dataset
+  - lexicon
+  - dictionary
+  - multilingual
+  - nlp
+  - computational-linguistics
+  - spanish
+  - portuguese
+  - english
+  - wiktionary
+  - wiktextract
+  - kaikki
+  - wordnet
+  - open-multilingual-wordnet
+  - opensubtitles
+  - tatoeba
+  - word-frequency
+  - universal-dependencies

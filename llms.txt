@@ -1,0 +1,18 @@
+# Vocabulary dataset for Spanish, Portuguese and English
+
+> The vocabulary dataset is a lexical resource for Spanish, Portuguese and English in JSON, under CC BY-SA 4.0. This repository holds the Python code that builds it from Wiktionary, Open Multilingual Wordnet, OpenSubtitles and Tatoeba.
+
+The dataset links all its data to one set of lexical entries and Senses from Wiktionary. It contains lexical entries, Sense synonyms, Sense translations, frequencies and example sentences. docs/dataset.md holds every rule about the data.
+
+## Documentation
+
+- [README](README.md): What the repository does, how to run the treatment and how to add a language
+- [Dataset](docs/dataset.md): The files of the dataset, the fields of each record, how the treatment makes each kind of data, and a real example of each record
+- [Sources](docs/sources.md): Each source and the files that the treatment downloads
+- [Attribution](ATTRIBUTION.md): The license of the dataset, and the license, the authors and the citation of each source
+
+## Optional
+
+- [Record types](src/vocabulary_dataset/schemas.py): The Pydantic types of the records
+- [Pins](pinned-dump.toml): The URL and the checksum or export date of each download
+- [Citation](CITATION.cff): How to cite this repository

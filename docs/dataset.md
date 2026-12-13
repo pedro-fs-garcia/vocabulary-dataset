@@ -167,9 +167,19 @@ fields, such as the etymology and the audio files.
 | `prep` | `ADP` |
 | `conj` | `CCONJ` or `SCONJ` |
 
-The treatment decides between `CCONJ` and `SCONJ` from the title of the part
-of speech in Spanish, or from words in the glosses, such as "coordinating
-conjunction". It leaves out a conjunction when it cannot decide.
+The Portuguese dump gives the part of speech `noun` to most proper names, and
+marks them with the raw tag `próprio`. So in Portuguese, a `noun` with the raw
+tag `próprio` is `PROPN`.
+
+In Spanish, the title of the part of speech decides between `CCONJ` and
+`SCONJ` when it names the kind of conjunction, such as "Conjunción
+adversativa". Otherwise the spaCy model of the language decides. This is the
+model that also counts the frequencies. The conjunction gets the tag, `CCONJ`
+or `SCONJ`, that the model gives most often to the lemma in the usage examples
+of the Kaikki row. When the examples give no tag, or give both tags equally
+often, the model tags the lemma alone. In a lemma of several words, the first
+word with one of the two tags gives the tag. The treatment leaves out a
+conjunction when it cannot decide.
 
 The lemma is always the first Form. A noun, an adjective or a verb also has the
 inflected Forms of Wiktionary, with these features.
@@ -192,20 +202,21 @@ are IPA.
 In Portuguese, the `regions` of a pronunciation are the regions that its
 `tags` and `raw_tags` name, from the next table. A tag that names several
 regions, such as "Caipira, Carioca e Paulistana", gives each of them, and a
-tag in a different case gives the same regions. The tags "Sul", "Outros
-lugares" and "Outros", and the tags of no region in the table, give no region.
+tag in a different case gives the same regions. The tags "Outros lugares" and
+"Outros", and the tags of no region in the table, give no region.
 Each region also gives its variety tag to the pronunciation. In Spanish and
 English, `regions` is always empty.
 
 | Variety tag | Regions |
 | --- | --- |
 | `pt-BR` | Amapá, Belém, Caipira, Carioca, Curitibana, Fluminense, Gaúcha, Northeast-Brazil, Paranaense, Paraná, Paulista, Paulistana, Paulistano, Pernambuco, Região Sul, Rio Grande do Sul, Rio de Janeiro, Southern-Brazil, Sulista, São Paulo |
-| `pt-PT` | Centro, Insular, Madeira, Norte, Trás-os-Montes |
+| `pt-PT` | Centro, Insular, Lisboa, Madeira, Norte, Sul, Trás-os-Montes |
 
-An X-SAMPA transcription goes into the `x_sampa` of the IPA transcription with
-the same variety tags and regions, when the lexical entry has exactly one IPA
-and one X-SAMPA transcription with these variety tags and regions. Otherwise
-the X-SAMPA transcription is a pronunciation of its own, with `ipa` as `null`.
+Wiktionary writes each X-SAMPA transcription right after its IPA
+transcription. So an X-SAMPA transcription goes into the `x_sampa` of the
+transcription right before it, when that transcription is IPA, has the same
+variety tags and regions and has no X-SAMPA transcription yet. Otherwise the
+X-SAMPA transcription is a pronunciation of its own, with `ipa` as `null`.
 A pronunciation with no X-SAMPA transcription has `x_sampa` as `null`.
 
 The syllables are the Wiktionary hyphenations.
@@ -213,10 +224,14 @@ The syllables are the Wiktionary hyphenations.
 A Wiktionary relation that names a sense number goes to that Sense. A relation
 with no sense number goes to the lexical entry. The usage examples leave out
 quotations of published works, because the license of Wiktionary does not
-cover them. A usage example is a quotation when it has a `ref`, when its `type`
-is `quotation` or when its text starts with a year from 1000 to 2099. In
-Spanish and Portuguese, every usage example after the first quotation of a
-Wiktionary sense is also a quotation.
+cover them. A usage example is a quotation when it has a `ref` or when its
+`type` is `quotation`. The English Kaikki dump gives the `type` `example` to
+each usage example. So in English, a usage example with another `type` or with
+no `type` is also a quotation. The Portuguese Kaikki dump gives no mark to a
+citation line, such as "1882. ASSIS, Machado de. O alienista". So in
+Portuguese, a usage example whose text starts with a year from 1000 to 2099 is
+also a quotation. In Spanish and Portuguese, every usage example after the
+first quotation of a Wiktionary sense is also a quotation.
 
 ### Example
 
@@ -457,8 +472,13 @@ occurs in the sample of subtitles.
    particles, symbols or other tags.
 3. It first finds the lexical entries whose lemma has more than one word. A
    run of words in the sentence that is equal to such a lemma, with no
-   difference of case, is one occurrence. The longest lemma wins. The
-   occurrence counts for each lexical entry with that lemma.
+   difference of case, is one occurrence when at most one of its words
+   depends on a word outside the run. The dependency parser of the spaCy model
+   gives the word that each word depends on. In "el deseo de una mujer", "de"
+   and "una" both depend on "mujer", so they are not an occurrence of
+   `de una`. In "Lo entendí de una", "de" depends on "una", so they are. The
+   longest lemma wins. The occurrence counts for each lexical entry with that
+   lemma.
 4. It finds the lexical entry of each other word in these steps, and stops at
    the first step that gives lexical entries.
    1. The lexical entries with a Form equal to the word and with the same part

@@ -395,6 +395,7 @@ def test_parts_of_speech_are_universal_dependencies_tags(tmp_path: Path) -> None
     assert {entry["lemma"]: entry["part_of_speech"] for entry in entries} == {
         "y": "CCONJ",
         "que": "SCONJ",
+        "o": "CCONJ",
         "sobre": "ADP",
         "Madrid": "PROPN",
     }

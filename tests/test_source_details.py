@@ -141,15 +141,7 @@ def test_examples_after_the_first_quotation_of_a_sense_are_left_out(
                                 "ref": ", Autora, , Editorial, página: 7",
                             },
                             {"text": "La casa estaba vacía."},
-                            {"text": "2003, Autor, Novela, página: 9"},
                             {"text": "Una casa sin puertas."},
-                        ],
-                    },
-                    {
-                        "glosses": ["Hogar."],
-                        "examples": [
-                            {"text": "1999, Autor, Ensayo, página: 3"},
-                            {"text": "El hogar de la familia."},
                         ],
                     },
                 ],
@@ -157,13 +149,62 @@ def test_examples_after_the_first_quotation_of_a_sense_are_left_out(
         ],
     )
 
-    assert [sense["examples"] for sense in entry["senses"]] == [
-        ["Mi casa es grande."],
-        [],
-    ]
+    assert entry["senses"][0]["examples"] == ["Mi casa es grande."]
 
 
-def test_english_examples_that_start_with_a_year_are_left_out(
+def test_portuguese_examples_that_start_with_a_year_are_quotations(
+    tmp_path: Path,
+) -> None:
+    entry = treat(
+        tmp_path,
+        "pt",
+        [
+            {
+                "word": "casa",
+                "pos": "noun",
+                "lang_code": "pt",
+                "senses": [
+                    {
+                        "glosses": ["Moradia."],
+                        "examples": [
+                            {"text": "A casa é grande."},
+                            {"text": "1999, Autor, Ensaio, página: 3"},
+                            {"text": "O lar da família."},
+                        ],
+                    }
+                ],
+            }
+        ],
+    )
+
+    assert entry["senses"][0]["examples"] == ["A casa é grande."]
+
+
+def test_spanish_examples_that_start_with_a_year_are_kept(tmp_path: Path) -> None:
+    entry = treat(
+        tmp_path,
+        "es",
+        [
+            {
+                "word": "casa",
+                "pos": "noun",
+                "lang_code": "es",
+                "senses": [
+                    {
+                        "glosses": ["Vivienda."],
+                        "examples": [
+                            {"text": "1999 fue el año de la casa nueva."},
+                        ],
+                    }
+                ],
+            }
+        ],
+    )
+
+    assert entry["senses"][0]["examples"] == ["1999 fue el año de la casa nueva."]
+
+
+def test_english_examples_without_the_type_example_are_left_out(
     tmp_path: Path,
 ) -> None:
     entry = treat(
@@ -178,10 +219,14 @@ def test_english_examples_that_start_with_a_year_are_left_out(
                     {
                         "glosses": ["A building to live in."],
                         "examples": [
-                            {"text": "1941 February 9, Author, Newspaper,\nThe house."},
+                            {"text": "Author, Newspaper,\nThe house."},
                             {"text": "Our house is small.", "type": "example"},
                             {"text": "A house.", "ref": "2002, Author, Novel"},
-                            {"text": "They built a house.", "type": "example"},
+                            {"text": "Holonym: home"},
+                            {
+                                "text": "1999 was the year of the house.",
+                                "type": "example",
+                            },
                         ],
                     }
                 ],
@@ -191,7 +236,7 @@ def test_english_examples_that_start_with_a_year_are_left_out(
 
     assert entry["senses"][0]["examples"] == [
         "Our house is small.",
-        "They built a house.",
+        "1999 was the year of the house.",
     ]
 
 
@@ -322,8 +367,8 @@ def test_a_pronunciation_holds_its_ipa_and_its_x_sampa_of_one_variety(
                 "lang_code": "pt",
                 "senses": [{"glosses": ["Perito."]}],
                 "sounds": [
-                    {"ipa": '/e."sEx.tu/', "tags": ["Brazil"], "raw_tags": ["SAMPA"]},
                     {"ipa": "/esˈɛr.tu/", "tags": ["Brazil", "IPA"]},
+                    {"ipa": '/e."sEx.tu/', "tags": ["Brazil"], "raw_tags": ["SAMPA"]},
                     {"ipa": "/ejʃˈseɾtu/", "tags": ["Portugal", "IPA"]},
                     {"audio": "x.ogg"},
                     {"ipa": "/esˈɛr.tu/", "tags": ["Brazil", "IPA"]},
@@ -369,6 +414,8 @@ def test_portuguese_pronunciations_keep_their_regions(tmp_path: Path) -> None:
                         "raw_tags": ["Norte e Insular"],
                     },
                     {"ipa": "/ˈtɛs.tɨ/", "raw_tags": ["Centro e Sul"]},
+                    {"ipa": "/ˈteʃ.tɨ/", "raw_tags": ["Lisboa"]},
+                    {"ipa": "/ˈteʃ.tə/", "raw_tags": ["Sul"]},
                     {"ipa": "/ˈtes.te/", "raw_tags": ["Outros lugares"]},
                 ],
             }
@@ -404,13 +451,61 @@ def test_portuguese_pronunciations_keep_their_regions(tmp_path: Path) -> None:
             "ipa": "/ˈtɛs.tɨ/",
             "x_sampa": None,
             "variety_tags": ["pt-PT"],
-            "regions": ["Centro"],
+            "regions": ["Centro", "Sul"],
+        },
+        {
+            "ipa": "/ˈteʃ.tɨ/",
+            "x_sampa": None,
+            "variety_tags": ["pt-PT"],
+            "regions": ["Lisboa"],
+        },
+        {
+            "ipa": "/ˈteʃ.tə/",
+            "x_sampa": None,
+            "variety_tags": ["pt-PT"],
+            "regions": ["Sul"],
         },
         {"ipa": "/ˈtes.te/", "x_sampa": None, "variety_tags": [], "regions": []},
     ]
 
 
-def test_an_x_sampa_with_no_single_ipa_of_its_variety_is_its_own_pronunciation(
+def test_each_x_sampa_pairs_with_the_ipa_right_before_it(tmp_path: Path) -> None:
+    entry = treat(
+        tmp_path,
+        "pt",
+        [
+            {
+                "word": "teste",
+                "pos": "noun",
+                "lang_code": "pt",
+                "senses": [{"glosses": ["Prova."]}],
+                "sounds": [
+                    {"ipa": "/ˈtɔ.te/", "tags": ["Brazil", "IPA"]},
+                    {"ipa": '/"tO.te/', "tags": ["Brazil", "X-SAMPA"]},
+                    {"ipa": "/ˈto.te/", "tags": ["Brazil", "IPA"]},
+                    {"ipa": '/"to.te/', "tags": ["Brazil", "X-SAMPA"]},
+                ],
+            }
+        ],
+    )
+
+    assert entry["pronunciations"] == [
+        {
+            "ipa": "/ˈtɔ.te/",
+            "x_sampa": '/"tO.te/',
+            "variety_tags": ["pt-BR"],
+            "regions": [],
+        },
+        {
+            "ipa": "/ˈto.te/",
+            "x_sampa": '/"to.te/',
+            "variety_tags": ["pt-BR"],
+            "regions": [],
+        },
+    ]
+
+
+def test_an_x_sampa_with_no_ipa_right_before_it_is_its_own_pronunciation(
     tmp_path: Path,
 ) -> None:
     entry = treat(
@@ -441,12 +536,6 @@ def test_an_x_sampa_with_no_single_ipa_of_its_variety_is_its_own_pronunciation(
         },
         {
             "ipa": "/ˈtɛs.tʃi/",
-            "x_sampa": None,
-            "variety_tags": ["pt-BR"],
-            "regions": [],
-        },
-        {
-            "ipa": None,
             "x_sampa": '/"tEs.tSi/',
             "variety_tags": ["pt-BR"],
             "regions": [],

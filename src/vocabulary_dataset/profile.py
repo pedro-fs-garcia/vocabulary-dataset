@@ -21,6 +21,8 @@ class LanguageProfile:
     )
     skipped_gloss_prefixes: tuple[str, ...] = ()
     examples_after_quotation_are_quotations: bool = False
+    examples_without_example_type_are_quotations: bool = False
+    examples_that_start_with_a_year_are_quotations: bool = False
     # The keys are the Kaikki tags of a pronunciation in lower case.
     regions_by_pronunciation_tag: dict[str, tuple[str, ...]] = field(
         default_factory=dict

@@ -43,16 +43,12 @@ INFLECTION_TAGS_BY_GLOSS_PREFIX: dict[str, set[str]] = {
 }
 
 
-COORDINATING_CONJUNCTION_PHRASES = ("coordenativ", "coordenad")
-SUBORDINATING_CONJUNCTION_PHRASES = ("subordinativ", "subordinad")
-
-
 def part_of_speech_of_row(row: dict[str, Any]) -> PartOfSpeech | None:
     pos = row.get("pos")
     if pos == "conj":
-        return conjunction_part_of_speech(
-            row, COORDINATING_CONJUNCTION_PHRASES, SUBORDINATING_CONJUNCTION_PHRASES
-        )
+        return conjunction_part_of_speech(row)
+    if pos == "noun" and "próprio" in (row.get("raw_tags") or []):
+        return "PROPN"
     return KAIKKI_PART_OF_SPEECH_TO_UD.get(pos) if isinstance(pos, str) else None
 
 
@@ -152,8 +148,10 @@ VARIETY_TAG_BY_REGION: dict[str, str] = {
     "São Paulo": "pt-BR",
     "Centro": "pt-PT",
     "Insular": "pt-PT",
+    "Lisboa": "pt-PT",
     "Madeira": "pt-PT",
     "Norte": "pt-PT",
+    "Sul": "pt-PT",
     "Trás-os-Montes": "pt-PT",
 }
 
@@ -162,7 +160,7 @@ REGIONS_BY_PRONUNCIATION_TAG: dict[str, tuple[str, ...]] = {
     "brasileira: paulistana e caipira": ("Caipira", "Paulistana"),
     "caipira e paulistana": ("Caipira", "Paulistana"),
     "caipira, carioca e paulistana": ("Caipira", "Carioca", "Paulistana"),
-    "centro e sul": ("Centro",),
+    "centro e sul": ("Centro", "Sul"),
     "curitibana e gaúcha": ("Curitibana", "Gaúcha"),
     "norte e insular": ("Insular", "Norte"),
     "paranaense e gaúcha": ("Gaúcha", "Paranaense"),
@@ -187,6 +185,7 @@ PORTUGUESE = LanguageProfile(
     inflection_tags_of_row=inflection_tags_of_row,
     skipped_gloss_prefixes=SKIPPED_GLOSS_PREFIXES,
     examples_after_quotation_are_quotations=True,
+    examples_that_start_with_a_year_are_quotations=True,
     regions_by_pronunciation_tag=REGIONS_BY_PRONUNCIATION_TAG,
     variety_tag_by_region=VARIETY_TAG_BY_REGION,
 )

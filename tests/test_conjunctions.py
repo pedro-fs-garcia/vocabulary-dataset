@@ -7,11 +7,19 @@ import pytest
 from vocabulary_dataset.profiles import get_profile
 
 
-def conjunction(tag: str, title: str | None, *glosses: str) -> dict[str, Any]:
+def conjunction(
+    tag: str, lemma: str, title: str | None = None, examples: tuple[str, ...] = ()
+) -> dict[str, Any]:
     row: dict[str, Any] = {
+        "word": lemma,
         "pos": "conj",
         "lang_code": tag,
-        "senses": [{"glosses": [gloss]} for gloss in glosses],
+        "senses": [
+            {
+                "glosses": ["Une palabras."],
+                "examples": [{"text": text} for text in examples],
+            }
+        ],
     }
     if title is not None:
         row["pos_title"] = title
@@ -19,56 +27,43 @@ def conjunction(tag: str, title: str | None, *glosses: str) -> dict[str, Any]:
 
 
 @pytest.mark.parametrize(
-    ("tag", "title", "glosses", "part_of_speech"),
+    ("title", "lemma", "part_of_speech"),
     [
-        ("es", "Conjunción adversativa", ["Pero."], "CCONJ"),
-        ("es", "Conjunción subordinante", ["Introduce una oración."], "SCONJ"),
-        (
-            "es",
-            "Conjunción",
-            ["Conjunción disyuntiva que denota diferencia o alternativa."],
-            "CCONJ",
-        ),
-        (
-            "es",
-            "Conjunción",
-            ["Introduce una oración subordinada sustantiva con función de sujeto."],
-            "SCONJ",
-        ),
-        ("es", "Conjunción", ["Introduce una oración que explica la causa."], None),
-        (
-            "es",
-            "Conjunción",
-            ["Conjunción disyuntiva.", "Introduce una oración subordinada."],
-            None,
-        ),
-        (
-            "pt",
-            "Conjunção",
-            ["conjunção coordenativa adversativa, indicando contraste"],
-            "CCONJ",
-        ),
-        ("pt", "Conjunção", ["conjunção subordinativa causal: porque, pois"], "SCONJ"),
-        (
-            "pt",
-            "Conjunção",
-            ["orações subordinadas integrantes", "coordenadas explicativas"],
-            None,
-        ),
-        ("pt", "Conjunção", ["apesar de"], None),
-        (
-            "en",
-            None,
-            ["as a coordinating conjunction; expressing two elements taken together"],
-            "CCONJ",
-        ),
-        ("en", None, ["as a subordinating conjunction; because"], "SCONJ"),
-        ("en", None, ["however, although, nevertheless"], None),
+        ("Conjunción adversativa", "que", "CCONJ"),
+        ("Conjunción subordinante", "y", "SCONJ"),
     ],
 )
-def test_conjunction_type_comes_from_the_dump_text(
-    tag: str, title: str | None, glosses: list[str], part_of_speech: str | None
+def test_the_spanish_title_decides_the_conjunction_type(
+    title: str, lemma: str, part_of_speech: str
 ) -> None:
-    row = conjunction(tag, title, *glosses)
+    row = conjunction("es", lemma, title)
+
+    assert get_profile("es").part_of_speech_of_row(row) == part_of_speech
+
+
+def test_spacy_tags_the_conjunction_in_its_usage_examples() -> None:
+    row = conjunction("en", "so", examples=("Speak slowly so that they understand.",))
+
+    assert get_profile("en").part_of_speech_of_row(row) == "SCONJ"
+
+
+@pytest.mark.parametrize(
+    ("tag", "lemma", "title", "part_of_speech"),
+    [
+        ("en", "because", None, "SCONJ"),
+        ("pt", "ou", "Conjunção", "CCONJ"),
+        ("es", "y", "Conjunción", "CCONJ"),
+    ],
+)
+def test_spacy_tags_the_lemma_alone_when_the_examples_give_no_tag(
+    tag: str, lemma: str, title: str | None, part_of_speech: str
+) -> None:
+    row = conjunction(tag, lemma, title, examples=("No hay nada aquí.",))
 
     assert get_profile(tag).part_of_speech_of_row(row) == part_of_speech
+
+
+def test_a_conjunction_that_spacy_does_not_tag_as_a_conjunction_is_left_out() -> None:
+    row = conjunction("en", "before")
+
+    assert get_profile("en").part_of_speech_of_row(row) is None

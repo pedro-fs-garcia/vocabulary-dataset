@@ -71,19 +71,24 @@ def treat_sentences(
         text = sentence.text
         lexical_entries: list[dict[str, Any]] = []
         for position, length, matched in multiword_matches(
-            [token[0].lower() for token in tokens], multiwords, limits
+            [token.text.lower() for token in tokens],
+            [token.head for token in tokens],
+            multiwords,
+            limits,
         ):
-            start = tokens[position][3]
-            end = tokens[position + length - 1][3] + len(
-                tokens[position + length - 1][0]
+            start = tokens[position].start
+            end = tokens[position + length - 1].start + len(
+                tokens[position + length - 1].text
             )
             if matched is not None:
                 keys = matched
             else:
-                part_of_speech = counted_part_of_speech(tokens[position][1])
+                part_of_speech = counted_part_of_speech(tokens[position].spacy_tag)
                 key = (
                     index.resolve(
-                        tokens[position][0].lower(), part_of_speech, tokens[position][2]
+                        tokens[position].text.lower(),
+                        part_of_speech,
+                        tokens[position].lemma,
                     )
                     if part_of_speech is not None
                     else None

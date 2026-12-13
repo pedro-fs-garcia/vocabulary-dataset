@@ -168,6 +168,21 @@ def test_rows_marked_as_forms_that_inflect_no_noun_make_no_lexical_entry(
     assert sorted(entry["lemma"] for entry in entries) == ["chegar", "chicote"]
 
 
+def test_a_noun_with_the_raw_tag_proprio_is_a_proper_noun(tmp_path: Path) -> None:
+    entries = treat(
+        tmp_path,
+        [
+            row("Lagoa Azul", "noun", ["cidade imaginária"], raw_tags=["próprio"]),
+            row("lagoa", "noun", ["pequeno lago"]),
+        ],
+    )
+
+    assert {entry["lemma"]: entry["part_of_speech"] for entry in entries} == {
+        "Lagoa Azul": "PROPN",
+        "lagoa": "NOUN",
+    }
+
+
 def test_presentation_text_has_the_portuguese_article_and_varieties(
     tmp_path: Path,
 ) -> None:

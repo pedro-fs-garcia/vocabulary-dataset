@@ -145,6 +145,39 @@ def test_a_sentence_carries_its_translations_and_the_entries_it_contains(
     ]
 
 
+def test_a_multiword_lemma_is_marked_only_where_its_words_are_one_unit(
+    tmp_path: Path,
+) -> None:
+    sentences_path = tmp_path / "spa_sentences_detailed.tsv.bz2"
+    write_sentences(
+        sentences_path,
+        [
+            (1, "spa", "¿Cómo provocar el deseo de una mujer?", None),
+            (2, "spa", "Lo entendí de una.", None),
+        ],
+    )
+
+    records = treat_sentences(
+        "es",
+        "es_core_news_sm",
+        sentences_path,
+        {},
+        lambda: [entry("de una", "ADV", "de una")],
+        processes=1,
+    )
+
+    assert [record["sentence"]["text"] for record in records] == ["Lo entendí de una."]
+    assert records[0]["sentence"]["lexical_entries"] == [
+        {
+            "lemma": "de una",
+            "part_of_speech": "ADV",
+            "form": "de una",
+            "start": 11,
+            "end": 17,
+        }
+    ]
+
+
 def test_sentence_records_follow_the_sentence_record_type(tmp_path: Path) -> None:
     sentences_path = tmp_path / "spa_sentences_detailed.tsv.bz2"
     write_sentences(sentences_path, [(1, "spa", "Las casas.", None)])

@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from vocabulary_dataset.frequency import (
+    TaggedWord,
     count_sentence,
     counted_part_of_speech,
     read_lexical_entries,
@@ -35,8 +36,14 @@ def test_auxiliaries_count_as_verbs_and_other_tags_are_not_counted() -> None:
     assert counted_part_of_speech("PART") is None
 
 
+def tagged_words(*words: tuple[str, str, str, int]) -> list[TaggedWord]:
+    return [TaggedWord(text, tag, lemma, 0, head) for text, tag, lemma, head in words]
+
+
 def test_a_sentence_counts_each_word_by_its_text_part_of_speech_and_lemma() -> None:
-    tokens = [("Las", "DET", "el"), ("casas", "NOUN", "casa"), (".", "PUNCT", ".")]
+    tokens = tagged_words(
+        ("Las", "DET", "el", 1), ("casas", "NOUN", "casa", 1), (".", "PUNCT", ".", 1)
+    )
 
     counts = count_sentence(tokens, {})
 
@@ -48,11 +55,11 @@ def test_a_sentence_counts_each_word_by_its_text_part_of_speech_and_lemma() -> N
 
 
 def test_the_words_of_a_multiword_lexical_entry_count_only_for_the_entry() -> None:
-    tokens = [
-        ("Llegó", "VERB", "llegar"),
-        ("a", "ADP", "a"),
-        ("tiempo", "NOUN", "tiempo"),
-    ]
+    tokens = tagged_words(
+        ("Llegó", "VERB", "llegar", 0),
+        ("a", "ADP", "a", 2),
+        ("tiempo", "NOUN", "tiempo", 0),
+    )
     multiwords = {("a", "tiempo"): [("a tiempo", "ADV")]}
 
     counts = count_sentence(tokens, multiwords)
@@ -63,7 +70,11 @@ def test_the_words_of_a_multiword_lexical_entry_count_only_for_the_entry() -> No
 
 
 def test_the_longest_multiword_match_wins() -> None:
-    tokens = [("ida", "NOUN", "ida"), ("y", "CCONJ", "y"), ("vuelta", "NOUN", "vuelta")]
+    tokens = tagged_words(
+        ("ida", "NOUN", "ida", 0),
+        ("y", "CCONJ", "y", 2),
+        ("vuelta", "NOUN", "vuelta", 0),
+    )
     multiwords = {
         ("ida", "y"): [("ida y", "NOUN")],
         ("ida", "y", "vuelta"): [("ida y vuelta", "NOUN")],
@@ -73,6 +84,39 @@ def test_the_longest_multiword_match_wins() -> None:
 
     assert counts.multiwords == Counter({("ida y vuelta", "NOUN"): 1})
     assert counts.tokens == Counter()
+
+
+def test_a_run_of_words_that_is_not_one_unit_is_not_a_multiword_occurrence() -> None:
+    tokens = tagged_words(
+        ("deseo", "NOUN", "deseo", 0),
+        ("de", "ADP", "de", 3),
+        ("una", "DET", "uno", 3),
+        ("mujer", "NOUN", "mujer", 0),
+    )
+    multiwords = {("de", "una"): [("de una", "ADV")]}
+
+    counts = count_sentence(tokens, multiwords)
+
+    assert counts.multiwords == Counter()
+    assert counts.tokens == Counter(
+        {
+            ("deseo", "NOUN", "deseo"): 1,
+            ("de", "ADP", "de"): 1,
+            ("una", "DET", "uno"): 1,
+            ("mujer", "NOUN", "mujer"): 1,
+        }
+    )
+
+
+def test_the_parser_separates_a_multiword_lemma_from_the_same_ordinary_words() -> None:
+    counts = tag_sentences(
+        "es_core_news_sm",
+        ["¿Cómo provocar el deseo de una mujer?", "Lo entendí de una."],
+        {("de", "una"): [("de una", "ADV")]},
+        processes=1,
+    )
+
+    assert counts.multiwords == Counter({("de una", "ADV"): 1})
 
 
 def entry(lemma: str, part_of_speech: str, *forms: str) -> dict[str, Any]:

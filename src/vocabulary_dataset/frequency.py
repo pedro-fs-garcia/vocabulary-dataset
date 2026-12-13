@@ -6,7 +6,7 @@ from collections.abc import Callable, Iterable, Iterator
 from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 import spacy
 
@@ -30,7 +30,18 @@ COUNTED_PART_OF_SPEECH = {
     "PROPN": "PROPN",
 }
 
+# The parser stays on, because a multiword occurrence needs the word each word depends on.
+SPACY_DISABLED_PIPES = ["ner"]
+
 Multiwords = dict[tuple[str, ...], list[tuple[str, str]]]
+
+
+class TaggedWord(NamedTuple):
+    text: str
+    spacy_tag: str
+    lemma: str
+    start: int
+    head: int
 
 
 @dataclass
@@ -92,8 +103,18 @@ def multiword_limits(multiwords: Multiwords) -> tuple[int, set[str]]:
     )
 
 
+def is_one_unit(heads: list[int], start: int, end: int) -> bool:
+    """Returns whether at most one word of the run depends on a word outside the run."""
+    return (
+        sum(not start <= heads[position] < end for position in range(start, end)) <= 1
+    )
+
+
 def multiword_matches(
-    texts: list[str], multiwords: Multiwords, limits: tuple[int, set[str]]
+    texts: list[str],
+    heads: list[int],
+    multiwords: Multiwords,
+    limits: tuple[int, set[str]],
 ) -> Iterator[tuple[int, int, list[tuple[str, str]] | None]]:
     longest, first_words = limits
     position = 0
@@ -106,7 +127,9 @@ def multiword_matches(
         )
         for length in candidate_lengths:
             candidate = tuple(texts[position : position + length])
-            if candidate in multiwords:
+            if candidate in multiwords and is_one_unit(
+                heads, position, position + length
+            ):
                 matched = (length, multiwords[candidate])
                 break
         if matched is None:
@@ -118,23 +141,27 @@ def multiword_matches(
 
 
 def count_sentence(
-    tokens: list[tuple[str, str, str]],
+    tokens: list[TaggedWord],
     multiwords: Multiwords,
     limits: tuple[int, set[str]] | None = None,
 ) -> Counts:
     counts = Counts()
-    texts = [text.lower() for text, _, _ in tokens]
+    texts = [token.text.lower() for token in tokens]
     for position, _, entries in multiword_matches(
-        texts, multiwords, limits or multiword_limits(multiwords)
+        texts,
+        [token.head for token in tokens],
+        multiwords,
+        limits or multiword_limits(multiwords),
     ):
         if entries is not None:
             counts.multiwords.update(entries)
             counts.total += 1
             continue
-        _, upos, lemma = tokens[position]
-        part_of_speech = counted_part_of_speech(upos)
+        part_of_speech = counted_part_of_speech(tokens[position].spacy_tag)
         if part_of_speech is not None:
-            counts.tokens[(texts[position], part_of_speech, lemma)] += 1
+            counts.tokens[
+                (texts[position], part_of_speech, tokens[position].lemma)
+            ] += 1
             counts.total += 1
     return counts
 
@@ -146,7 +173,7 @@ _limits: tuple[int, set[str]] = (1, set())
 
 def _load_model(model_name: str, multiwords: Multiwords) -> None:
     global _nlp, _multiwords, _limits
-    _nlp = spacy.load(model_name, disable=["parser", "ner"])
+    _nlp = spacy.load(model_name, disable=SPACY_DISABLED_PIPES)
     _multiwords = multiwords
     _limits = multiword_limits(multiwords)
 
@@ -154,26 +181,24 @@ def _load_model(model_name: str, multiwords: Multiwords) -> None:
 def _count_chunk(sentences: list[str]) -> Counts:
     counts = Counts()
     for doc in _nlp.pipe(sentences, batch_size=500):
-        counts.add(
-            count_sentence(
-                [(token.text, token.pos_, token.lemma_) for token in doc],
-                _multiwords,
-                _limits,
-            )
-        )
+        counts.add(count_sentence(_tagged_words(doc), _multiwords, _limits))
     return counts
 
 
-def _tag_chunk(sentences: list[str]) -> list[list[tuple[str, str, str, int]]]:
+def _tagged_words(doc: Any) -> list[TaggedWord]:
     return [
-        [(token.text, token.pos_, token.lemma_, token.idx) for token in doc]
-        for doc in _nlp.pipe(sentences, batch_size=500)
+        TaggedWord(token.text, token.pos_, token.lemma_, token.idx, token.head.i)
+        for token in doc
     ]
+
+
+def _tag_chunk(sentences: list[str]) -> list[list[TaggedWord]]:
+    return [_tagged_words(doc) for doc in _nlp.pipe(sentences, batch_size=500)]
 
 
 def tag_documents(
     model_name: str, sentences: list[str], processes: int
-) -> list[list[tuple[str, str, str, int]]]:
+) -> list[list[TaggedWord]]:
     with ProcessPoolExecutor(
         max_workers=processes, initializer=_load_model, initargs=(model_name, {})
     ) as executor:
@@ -326,6 +351,7 @@ def treat_frequencies(
                 pinned_corpus.sample_every,
                 pinned_corpus.model,
                 spacy.__version__,
+                SPACY_DISABLED_PIPES,
                 sorted(" ".join(words) for words in multiwords),
             ]
         ).encode()
