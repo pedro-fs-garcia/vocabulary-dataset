@@ -137,6 +137,11 @@ Open Multilingual Wordnet 2.0 must have a wordnet for the language, in
 uv run pytest
 ```
 
+One test compares `SentenceTagger` with 500 sampled sentences of the
+`sentences.json` of each language in `treated_data/`. It skips a language when
+the treated data of that language is absent. It takes about one minute when the
+data is present.
+
 ## License
 
 The code is licensed under the MIT License, in [LICENSE](LICENSE). The treated
