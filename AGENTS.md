@@ -7,7 +7,7 @@
 | `src/vocabulary_dataset/` | The treatment code |
 | `tests/` | The tests, which pytest runs |
 | `.github/workflows/checks.yml` | The CI workflow, which runs `ruff check` and `pytest` on each push and pull request |
-| `docs/` | The sources, in `sources.md`, and the dataset with every rule about its data, in `dataset.md` |
+| `docs/` | The sources, in `sources.md`, the dataset with every rule about its data, in `dataset.md`, and the use of the tagger in another project, in `sentence-tagger.md` |
 | `pinned-dump.toml` | The URL of each download, with its checksum or its export date |
 | `ATTRIBUTION.md` | The license, sources and authors of the treated data |
 | `LICENSE` | The MIT License of the code |

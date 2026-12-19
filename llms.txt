@@ -9,6 +9,7 @@ The dataset links all its data to one set of lexical entries and Senses from Wik
 - [README](README.md): What the repository does, how to run the treatment and how to add a language
 - [Dataset](docs/dataset.md): The files of the dataset, the fields of each record, how the treatment makes each kind of data, and a real example of each record
 - [Sources](docs/sources.md): Each source and the files that the treatment downloads
+- [Sentence tagger](docs/sentence-tagger.md): How a Python program in another project installs the package and calls `SentenceTagger` to find the lexical entries of a sentence
 - [Attribution](ATTRIBUTION.md): The license of the dataset, and the license, the authors and the citation of each source
 
 ## Optional
