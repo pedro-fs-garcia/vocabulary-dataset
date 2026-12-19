@@ -26,6 +26,8 @@ these lexical entries and Senses.
 - [docs/dataset.md](docs/dataset.md) describes the files of the dataset, the
   fields of each record and how the treatment makes each kind of data, with a
   real example of each record. It holds every rule about the data.
+- [docs/sentence-tagger.md](docs/sentence-tagger.md) tells how a Python program
+  in another project calls `SentenceTagger`.
 
 ## Steps to run
 
@@ -82,12 +84,14 @@ of its language from `treated_data/`, `ATTRIBUTION.md` and
 
 `SentenceTagger` finds the lexical entries of sentences that are not in
 Tatoeba, and the counted words that match no lexical entry.
-[docs/dataset.md](docs/dataset.md) states the rules. The package needs Python
-3.15 or newer, and it installs the three spaCy models. Install it from a git
-tag of this repository.
+[docs/dataset.md](docs/dataset.md) states the rules.
+[docs/sentence-tagger.md](docs/sentence-tagger.md) describes the parameters and
+the result. The package needs Python 3.15 or newer, and it installs the three
+spaCy models. Install it from a tag, a branch or a commit of this repository
+that contains `sentence_tagger.py`.
 
 ```sh
-uv add "vocabulary-dataset @ git+https://github.com/pedro-fs-garcia/vocabulary-dataset@<tag>"
+uv add "vocabulary-dataset @ git+https://github.com/pedro-fs-garcia/vocabulary-dataset@<reference>"
 ```
 
 The tagger needs the `lexical-entries.json` file of the language, from

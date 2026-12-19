@@ -44,7 +44,10 @@ def write_documentation(treated_data_dir: Path) -> None:
         PROJECT_ROOT / "ATTRIBUTION.md", treated_data_dir / "ATTRIBUTION.md"
     )
     shutil.copytree(
-        PROJECT_ROOT / "docs", treated_data_dir / "docs", dirs_exist_ok=True
+        PROJECT_ROOT / "docs",
+        treated_data_dir / "docs",
+        dirs_exist_ok=True,
+        ignore=shutil.ignore_patterns("sentence-tagger.md"),
     )
 
 
