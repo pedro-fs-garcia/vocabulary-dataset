@@ -78,14 +78,48 @@ from `pyproject.toml`. Each release archive is a zip file. It holds the folder
 of its language from `treated_data/`, `ATTRIBUTION.md` and
 `treatment-report.json`.
 
+## Finding the lexical entries of a sentence in another project
+
+`SentenceTagger` finds the lexical entries of sentences that are not in
+Tatoeba, and the counted words that match no lexical entry.
+[docs/dataset.md](docs/dataset.md) states the rules. The package needs Python
+3.15 or newer, and it installs the three spaCy models. Install it from a git
+tag of this repository.
+
+```sh
+uv add "vocabulary-dataset @ git+https://github.com/pedro-fs-garcia/vocabulary-dataset@<tag>"
+```
+
+The tagger needs the `lexical-entries.json` file of the language, from
+`treated_data/` or from a release archive. It loads the spaCy model and the
+lexical entries one time, so use one tagger for many sentences.
+
+```python
+from pathlib import Path
+
+from vocabulary_dataset.frequency import read_lexical_entries
+from vocabulary_dataset.sentence_tagger import SentenceTagger
+
+tagger = SentenceTagger(
+    "es_core_news_sm",
+    lambda: read_lexical_entries(Path("treated_data/es/lexical-entries.json")),
+)
+result = tagger.lexical_entries_of_sentences(["Lo entendí de una"])[0]
+result.lexical_entries
+result.words_without_lexical_entry
+```
+
+The spaCy models are `es_core_news_sm`, `pt_core_news_sm` and
+`en_core_web_sm`, for `es`, `pt` and `en`.
+
 ## Adding a language
 
 1. Add a `[<tag>]` table to `pinned-dump.toml`, with the `url` and `sha256` of
    the Kaikki dump of the language.
 2. Add an `[opensubtitles.<tag>]` table, with the `url` and `sha256` of the
    OpenSubtitles corpus, `sample_every` and the name of the spaCy `model`.
-3. Add the spaCy model to the dependencies in `pyproject.toml`, with its URL in
-   `[tool.uv.sources]`, and run `uv sync`.
+3. Add the spaCy model to the dependencies in `pyproject.toml`, as a direct
+   reference with its URL, and run `uv sync`.
 4. Add a `[tatoeba.<tag>]` table, with the Tatoeba language `code`, the `url`
    of its detailed sentence export and `has_sentences`.
 5. Write a `LanguageProfile` for the language, like `spanish.py`, and add it to

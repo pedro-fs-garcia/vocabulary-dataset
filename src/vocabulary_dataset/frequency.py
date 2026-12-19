@@ -181,11 +181,11 @@ def _load_model(model_name: str, multiwords: Multiwords) -> None:
 def _count_chunk(sentences: list[str]) -> Counts:
     counts = Counts()
     for doc in _nlp.pipe(sentences, batch_size=500):
-        counts.add(count_sentence(_tagged_words(doc), _multiwords, _limits))
+        counts.add(count_sentence(tagged_words(doc), _multiwords, _limits))
     return counts
 
 
-def _tagged_words(doc: Any) -> list[TaggedWord]:
+def tagged_words(doc: Any) -> list[TaggedWord]:
     return [
         TaggedWord(token.text, token.pos_, token.lemma_, token.idx, token.head.i)
         for token in doc
@@ -193,7 +193,7 @@ def _tagged_words(doc: Any) -> list[TaggedWord]:
 
 
 def _tag_chunk(sentences: list[str]) -> list[list[TaggedWord]]:
-    return [_tagged_words(doc) for doc in _nlp.pipe(sentences, batch_size=500)]
+    return [tagged_words(doc) for doc in _nlp.pipe(sentences, batch_size=500)]
 
 
 def tag_documents(

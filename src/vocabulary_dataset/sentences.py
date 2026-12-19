@@ -7,12 +7,11 @@ from typing import Any
 
 from vocabulary_dataset.frequency import (
     EntryIndex,
-    counted_part_of_speech,
     multiword_entries,
     multiword_limits,
-    multiword_matches,
     tag_documents,
 )
+from vocabulary_dataset.sentence_tagger import lexical_entries_of_sentence
 
 TATOEBA_NULL = "\\N"
 
@@ -69,41 +68,9 @@ def treat_sentences(
     records: list[dict[str, Any]] = []
     for sentence, tokens in zip(sentences, tagged, strict=True):
         text = sentence.text
-        lexical_entries: list[dict[str, Any]] = []
-        for position, length, matched in multiword_matches(
-            [token.text.lower() for token in tokens],
-            [token.head for token in tokens],
-            multiwords,
-            limits,
-        ):
-            start = tokens[position].start
-            end = tokens[position + length - 1].start + len(
-                tokens[position + length - 1].text
-            )
-            if matched is not None:
-                keys = matched
-            else:
-                part_of_speech = counted_part_of_speech(tokens[position].spacy_tag)
-                key = (
-                    index.resolve(
-                        tokens[position].text.lower(),
-                        part_of_speech,
-                        tokens[position].lemma,
-                    )
-                    if part_of_speech is not None
-                    else None
-                )
-                keys = [key] if key is not None else []
-            lexical_entries.extend(
-                {
-                    "lemma": lemma,
-                    "part_of_speech": part_of_speech_of_entry,
-                    "form": text[start:end],
-                    "start": start,
-                    "end": end,
-                }
-                for lemma, part_of_speech_of_entry in keys
-            )
+        lexical_entries = lexical_entries_of_sentence(
+            text, tokens, multiwords, limits, index
+        ).lexical_entries
         if not lexical_entries:
             continue
         records.append(
