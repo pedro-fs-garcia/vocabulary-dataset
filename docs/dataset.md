@@ -552,6 +552,21 @@ last character, so `text[start:end]` is `form`.
    which are Spanish, Portuguese and English. A language with no such table has
    no sentences and no translations.
 
+### Sentences that are not in Tatoeba
+
+A program can find the lexical entries of any sentence with the same rules as
+`sentences.json`. For each sentence, the result has two lists.
+
+1. The lexical entries in the sentence. These are the lexical entries that step
+   2 above finds, each with its `lemma`, `part_of_speech`, `form`, `start` and
+   `end`.
+2. The words without a lexical entry. A word without a lexical entry is a
+   counted word, as step 2 of the frequencies defines it, that matches no
+   lexical entry, because step 4 of the frequencies leaves none or more than
+   one. Each has its `form`, `start` and `end`, which mean what they mean for a
+   lexical entry in a sentence. A word in an occurrence of a lemma of more than
+   one word is in the first list and not in the second.
+
 ### Example
 
 A Spanish sentence with its English and Portuguese translations.

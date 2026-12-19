@@ -26,6 +26,7 @@
 | `dump_relations.py` | The synonym and translation pairs from the Kaikki dumps |
 | `frequency.py` | The frequency counts in the OpenSubtitles corpus |
 | `sentences.py` | The sentences and their translations from Tatoeba |
+| `sentence_tagger.py` | The lexical entries of a sentence, and the words without a lexical entry |
 | `profile.py`, `profiles.py` | The language profile, which holds what differs between languages, and the list of profiles |
 | `spanish.py`, `portuguese.py`, `english.py` | The profile of each language |
 | `conjunction.py` | The part of speech of a conjunction, coordinating or subordinating |
