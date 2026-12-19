@@ -1,13 +1,22 @@
 import bz2
+import random
+from functools import partial
 from pathlib import Path
 from typing import Any
 
+import pytest
+
+from vocabulary_dataset import TREATED_DATA_DIR
+from vocabulary_dataset.frequency import read_lexical_entries
 from vocabulary_dataset.sentence_tagger import (
     LexicalEntriesOfSentence,
     SentenceTagger,
     WordWithoutLexicalEntry,
 )
 from vocabulary_dataset.sentences import treat_sentences
+from vocabulary_dataset.treated_files import read_records, treated_path
+
+SAMPLE_SIZE = 500
 
 
 def entry(lemma: str, part_of_speech: str, *forms: str) -> dict[str, Any]:
@@ -117,3 +126,36 @@ def test_the_lexical_entries_are_those_of_the_treatment(tmp_path: Path) -> None:
     assert [record["sentence"]["lexical_entries"] for record in records] == [
         result.lexical_entries for result in results if result.lexical_entries
     ]
+
+
+@pytest.mark.parametrize(
+    ("language_tag", "model_name"),
+    [("es", "es_core_news_sm"), ("pt", "pt_core_news_sm")],
+)
+def test_the_lexical_entries_are_those_of_sentences_json(
+    language_tag: str, model_name: str
+) -> None:
+    sentences_path = treated_path(TREATED_DATA_DIR, language_tag, "sentences")
+    lexical_entries_path = treated_path(
+        TREATED_DATA_DIR, language_tag, "lexical-entries"
+    )
+    if not sentences_path.exists() or not lexical_entries_path.exists():
+        pytest.skip(f"the treated data of {language_tag} is not in treated_data/")
+    generator = random.Random(0)
+    sample: list[tuple[str, list[dict[str, Any]]]] = []
+    for number, record in enumerate(read_records(sentences_path)):
+        sentence = record["sentence"]
+        item = (sentence["text"], sentence["lexical_entries"])
+        if len(sample) < SAMPLE_SIZE:
+            sample.append(item)
+        elif (slot := generator.randint(0, number)) < SAMPLE_SIZE:
+            sample[slot] = item
+
+    results = SentenceTagger(
+        model_name, partial(read_lexical_entries, lexical_entries_path)
+    ).lexical_entries_of_sentences([text for text, _ in sample])
+
+    assert len(sample) == SAMPLE_SIZE
+    assert [
+        (text, result.lexical_entries) for (text, _), result in zip(sample, results)
+    ] == [(text, expected) for text, expected in sample]
