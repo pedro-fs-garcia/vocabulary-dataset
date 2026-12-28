@@ -19,12 +19,18 @@ from vocabulary_dataset.treated_files import read_records, treated_path
 SAMPLE_SIZE = 500
 
 
-def entry(lemma: str, part_of_speech: str, *forms: str) -> dict[str, Any]:
+def entry(
+    lemma: str,
+    part_of_speech: str,
+    *forms: str,
+    source_glosses: tuple[str, ...] = ("Primera acepción.", "Segunda acepción."),
+) -> dict[str, Any]:
     return {
         "lexical_entry": {
             "lemma": lemma,
             "part_of_speech": part_of_speech,
             "forms": [{"text": form} for form in forms],
+            "senses": [{"source_gloss": gloss} for gloss in source_glosses],
         }
     }
 
@@ -45,6 +51,7 @@ def test_a_counted_word_with_no_lexical_entry_is_in_the_second_list() -> None:
                     "form": "casas",
                     "start": 4,
                     "end": 9,
+                    "source_gloss": None,
                 }
             ],
             words_without_lexical_entry=[
@@ -54,6 +61,26 @@ def test_a_counted_word_with_no_lexical_entry_is_in_the_second_list() -> None:
             ],
         )
     ]
+
+
+def test_the_tagger_names_the_sense_of_a_lexical_entry_with_one_sense() -> None:
+    tagger = SentenceTagger(
+        "es_core_news_sm",
+        lambda: [
+            entry(
+                "casa",
+                "NOUN",
+                "casa",
+                "casas",
+                source_glosses=("Edificio para habitar.",),
+            )
+        ],
+    )
+
+    (result,) = tagger.lexical_entries_of_sentences(["Las casas."])
+
+    (lexical_entry,) = result.lexical_entries
+    assert lexical_entry["source_gloss"] == "Edificio para habitar."
 
 
 def test_a_multiword_lemma_matches_only_where_its_words_are_one_unit() -> None:
@@ -72,6 +99,7 @@ def test_a_multiword_lemma_matches_only_where_its_words_are_one_unit() -> None:
             "form": "de una",
             "start": 11,
             "end": 17,
+            "source_gloss": None,
         }
     ]
     assert outside.lexical_entries == []
@@ -110,7 +138,13 @@ def test_the_lexical_entries_are_those_of_the_treatment(tmp_path: Path) -> None:
         )
     )
     entries = [
-        entry("casa", "NOUN", "casa", "casas"),
+        entry(
+            "casa",
+            "NOUN",
+            "casa",
+            "casas",
+            source_glosses=("Edificio para habitar.",),
+        ),
         entry("grande", "ADJ", "grande", "grandes"),
         entry("de una", "ADV", "de una"),
         entry("mujer", "NOUN", "mujer"),

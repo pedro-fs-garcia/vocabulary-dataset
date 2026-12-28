@@ -6,6 +6,8 @@ import tarfile
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from vocabulary_dataset.pinned_dump import load_pinned_tatoeba
 from vocabulary_dataset.schemas import SentenceRecord
 from vocabulary_dataset.sentences import (
@@ -64,12 +66,18 @@ def test_translations_keep_only_links_between_the_wanted_sentences(
     assert translations == {1: [10], 2: [11]}
 
 
-def entry(lemma: str, part_of_speech: str, *forms: str) -> dict[str, Any]:
+def entry(
+    lemma: str,
+    part_of_speech: str,
+    *forms: str,
+    source_glosses: tuple[str, ...] = ("Primera acepción.", "Segunda acepción."),
+) -> dict[str, Any]:
     return {
         "lexical_entry": {
             "lemma": lemma,
             "part_of_speech": part_of_speech,
             "forms": [{"text": form} for form in forms],
+            "senses": [{"source_gloss": gloss} for gloss in source_glosses],
         }
     }
 
@@ -92,7 +100,13 @@ def test_a_sentence_carries_its_translations_and_the_entries_it_contains(
         ]
     }
     entries = [
-        entry("casa", "NOUN", "casa", "casas"),
+        entry(
+            "casa",
+            "NOUN",
+            "casa",
+            "casas",
+            source_glosses=("Edificio para habitar.",),
+        ),
         entry("grande", "ADJ", "grande", "grandes"),
     ]
 
@@ -131,6 +145,7 @@ def test_a_sentence_carries_its_translations_and_the_entries_it_contains(
                         "form": "casas",
                         "start": 4,
                         "end": 9,
+                        "source_gloss": "Edificio para habitar.",
                     },
                     {
                         "lemma": "grande",
@@ -138,6 +153,7 @@ def test_a_sentence_carries_its_translations_and_the_entries_it_contains(
                         "form": "grandes",
                         "start": 14,
                         "end": 21,
+                        "source_gloss": None,
                     },
                 ],
             }
@@ -174,6 +190,7 @@ def test_a_multiword_lemma_is_marked_only_where_its_words_are_one_unit(
             "form": "de una",
             "start": 11,
             "end": 17,
+            "source_gloss": None,
         }
     ]
 
@@ -197,3 +214,29 @@ def test_sentence_records_follow_the_sentence_record_type(tmp_path: Path) -> Non
     assert [
         SentenceRecord.model_validate(record).model_dump() for record in records
     ] == records
+
+
+@pytest.mark.parametrize(
+    ("source_glosses", "source_gloss"),
+    [
+        (("Edificio para habitar.",), "Edificio para habitar."),
+        (("Edificio para habitar.", "Linaje."), None),
+    ],
+)
+def test_a_lexical_entry_in_a_sentence_names_its_sense_only_when_it_has_one(
+    tmp_path: Path, source_glosses: tuple[str, ...], source_gloss: str | None
+) -> None:
+    sentences_path = tmp_path / "spa_sentences_detailed.tsv.bz2"
+    write_sentences(sentences_path, [(1, "spa", "Las casas.", None)])
+
+    records = treat_sentences(
+        "es",
+        "es_core_news_sm",
+        sentences_path,
+        {},
+        lambda: [entry("casa", "NOUN", "casa", "casas", source_glosses=source_glosses)],
+        processes=1,
+    )
+
+    (lexical_entry,) = records[0]["sentence"]["lexical_entries"]
+    assert lexical_entry["source_gloss"] == source_gloss
