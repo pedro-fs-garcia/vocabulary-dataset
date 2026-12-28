@@ -206,6 +206,7 @@ class LexicalEntryInSentence(BaseModel):
     form: str
     start: int
     end: int
+    source_gloss: str | None
 
 
 class Sentence(BaseModel):

@@ -285,7 +285,7 @@ def test_frequencies_are_counted_from_the_sampled_corpus_and_cached(
     assert (cached_records, cached_total) == (records, total)
 
 
-def test_lexical_entries_are_read_one_by_one_with_only_what_frequency_needs(
+def test_lexical_entries_are_read_with_only_their_forms_and_source_glosses(
     tmp_path: Path,
 ) -> None:
     path = tmp_path / "es-lexical-entries.json"
@@ -306,6 +306,13 @@ def test_lexical_entries_are_read_one_by_one_with_only_what_frequency_needs(
     )
 
     assert list(read_lexical_entries(path)) == [
-        entry("casa", "NOUN", "casa"),
-        entry("a tiempo", "NOUN", "a tiempo"),
+        {
+            "lexical_entry": {
+                "lemma": lemma,
+                "part_of_speech": "NOUN",
+                "forms": [{"text": lemma}],
+                "senses": [{"source_gloss": "Una cosa."}],
+            }
+        }
+        for lemma in ("casa", "a tiempo")
     ]

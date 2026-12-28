@@ -86,7 +86,7 @@ The other files refer to lexical entries and Senses by these values.
 | `sense-synonyms.json` | Two Senses | The `language_tag` of the record, and the `lemma`, `part_of_speech` and `source_gloss` of each Sense |
 | `sense-translations.json` | Two Senses | The `language_tag`, `lemma`, `part_of_speech` and `source_gloss` of each Sense |
 | `frequencies.json` | One lexical entry | The `language_tag`, `lemma` and `part_of_speech` |
-| `sentences.json` | The lexical entries in the sentence | The `language_tag` of the sentence, and the `lemma` and `part_of_speech` of each lexical entry |
+| `sentences.json` | The lexical entries in the sentence | The `language_tag` of the sentence, the `lemma` and `part_of_speech` of each lexical entry, and the `source_gloss` of its Sense when it has only one |
 
 ## Lexical entries
 
@@ -529,11 +529,14 @@ language that contains at least one lexical entry.
 | `text` | The text of the sentence |
 | `author` | The Tatoeba username of the author, or `null` when Tatoeba gives none |
 | `translations` | The translations into the other languages of the dataset, each with its `language_tag`, `text` and `author` |
-| `lexical_entries` | The lexical entries in the sentence, each with its `lemma`, `part_of_speech`, `form`, `start` and `end` |
+| `lexical_entries` | The lexical entries in the sentence, each with its `lemma`, `part_of_speech`, `form`, `start`, `end` and `source_gloss` |
 
 `form` is the text of the lexical entry in the sentence. `start` and `end` are
 the character positions of `form` in `text`. `end` is the position after the
 last character, so `text[start:end]` is `form`.
+
+`source_gloss` names the Sense of the lexical entry when the lexical entry has
+only one Sense. It is `null` when the lexical entry has two or more Senses.
 
 ### How the treatment makes them
 
@@ -558,8 +561,8 @@ A program can find the lexical entries of any sentence with the same rules as
 `sentences.json`. For each sentence, the result has two lists.
 
 1. The lexical entries in the sentence. These are the lexical entries that step
-   2 above finds, each with its `lemma`, `part_of_speech`, `form`, `start` and
-   `end`.
+   2 above finds, each with its `lemma`, `part_of_speech`, `form`, `start`,
+   `end` and `source_gloss`.
 2. The words without a lexical entry. A word without a lexical entry is a
    counted word, as step 2 of the frequencies defines it, that matches no
    lexical entry, because step 4 of the frequencies leaves none or more than
@@ -596,35 +599,40 @@ A Spanish sentence with its English and Portuguese translations.
         "part_of_speech": "DET",
         "form": "El",
         "start": 0,
-        "end": 2
+        "end": 2,
+        "source_gloss": null
       },
       {
         "lemma": "billete",
         "part_of_speech": "NOUN",
         "form": "billete",
         "start": 3,
-        "end": 10
+        "end": 10,
+        "source_gloss": null
       },
       {
         "lemma": "costar",
         "part_of_speech": "VERB",
         "form": "cuesta",
         "start": 11,
-        "end": 17
+        "end": 17,
+        "source_gloss": null
       },
       {
         "lemma": "cien",
         "part_of_speech": "NUM",
         "form": "cien",
         "start": 18,
-        "end": 22
+        "end": 22,
+        "source_gloss": null
       },
       {
         "lemma": "euro",
         "part_of_speech": "NOUN",
         "form": "euros",
         "start": 23,
-        "end": 28
+        "end": 28,
+        "source_gloss": null
       }
     ]
   }

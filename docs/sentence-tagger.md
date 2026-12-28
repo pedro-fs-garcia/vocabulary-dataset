@@ -40,9 +40,11 @@ is `<tag>/lexical-entries.json` in the archive.
 | `model_name` | The name of the spaCy model of the language |
 | `load_lexical_entries` | A function with no parameters that returns the records of the lexical entries |
 
-The tagger calls `load_lexical_entries` two times. Each call must return a new
+The tagger calls `load_lexical_entries` three times. Each call must return a new
 iterator. `read_lexical_entries(path)` in `vocabulary_dataset.frequency`
-returns the records of a `lexical-entries.json` file.
+returns the records of a `lexical-entries.json` file. Each record must have the
+`lemma`, the `part_of_speech`, the `text` of each Form and the `source_gloss` of
+each Sense.
 
 Creating the tagger loads the spaCy model and the lexical entries. Create one
 tagger for each language and use it for many sentences.
@@ -54,7 +56,7 @@ lists.
 
 | Field of `LexicalEntriesOfSentence` | Contents |
 | --- | --- |
-| `lexical_entries` | The lexical entries in the sentence. Each one is a dictionary with `lemma`, `part_of_speech`, `form`, `start` and `end`, as in `sentences.json` |
+| `lexical_entries` | The lexical entries in the sentence. Each one is a dictionary with `lemma`, `part_of_speech`, `form`, `start`, `end` and `source_gloss`, as in `sentences.json` |
 | `words_without_lexical_entry` | The counted words that match no lexical entry. Each one is a `WordWithoutLexicalEntry` with `form`, `start` and `end` |
 
 `LexicalEntriesOfSentence` and `WordWithoutLexicalEntry` are in

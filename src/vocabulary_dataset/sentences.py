@@ -11,7 +11,10 @@ from vocabulary_dataset.frequency import (
     multiword_limits,
     tag_documents,
 )
-from vocabulary_dataset.sentence_tagger import lexical_entries_of_sentence
+from vocabulary_dataset.sentence_tagger import (
+    lexical_entries_of_sentence,
+    source_glosses_by_lexical_entry_with_one_sense,
+)
 
 TATOEBA_NULL = "\\N"
 
@@ -64,12 +67,15 @@ def treat_sentences(
     multiwords = multiword_entries(load_lexical_entries())
     limits = multiword_limits(multiwords)
     index = EntryIndex(load_lexical_entries())
+    source_glosses = source_glosses_by_lexical_entry_with_one_sense(
+        load_lexical_entries()
+    )
 
     records: list[dict[str, Any]] = []
     for sentence, tokens in zip(sentences, tagged, strict=True):
         text = sentence.text
         lexical_entries = lexical_entries_of_sentence(
-            text, tokens, multiwords, limits, index
+            text, tokens, multiwords, limits, index, source_glosses
         ).lexical_entries
         if not lexical_entries:
             continue

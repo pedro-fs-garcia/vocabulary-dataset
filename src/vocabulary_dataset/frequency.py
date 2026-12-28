@@ -80,6 +80,9 @@ def read_lexical_entries(path: Path) -> Iterator[dict[str, Any]]:
                 "lemma": entry["lemma"],
                 "part_of_speech": entry["part_of_speech"],
                 "forms": [{"text": form["text"]} for form in entry["forms"]],
+                "senses": [
+                    {"source_gloss": sense["source_gloss"]} for sense in entry["senses"]
+                ],
             }
         }
 
